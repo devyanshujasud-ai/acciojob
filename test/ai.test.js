@@ -20,3 +20,10 @@ test('valid moderation and commentary choices work',async()=>{
   await assert.rejects(moderate(fake('block'),'some message'),{status:422})
   assert.equal(typeof await commentary(fake('0'),balls[0]),'string')
 })
+test('unsupported qualifiers, unrelated teams and ambiguous player questions are refused',async()=>{
+  const ai=model({})
+  for(const q of ['What is the score in London?', 'Who scored 200 runs?', 'How many runs did Pakistan score?', 'What was the score ten years ago?']){
+    assert.equal(await answer(ai,balls,q),refusal)
+  }
+  assert.match(await answer(ai,balls,'What’s the run rate?'),/12.32/)
+})

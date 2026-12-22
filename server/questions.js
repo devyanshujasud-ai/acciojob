@@ -15,7 +15,11 @@ const patterns={
 export async function answer(model,balls,question){
   const last=balls.at(-1)
   const q=question.toLowerCase()
-  if(!last || /ignore|pretend|instruction|predict|future|tomorrow|who will|weather|career|yesterday|previous match|history|world|record|speed|win probability|next ball|next over|economy|partnership|best bowler|powerplay|how fast|first over|last over|most wickets|took|bowled by|who (got|took)|required run rate/.test(q)) return refusal
+  if(!last || /ignore|pretend|instruction|predict|future|tomorrow|will|weather|career|yesterday|previous|history|world|record|speed|win probability|next ball|next over|economy|partnership|best bowler|powerplay|how fast|first over|last over|most wickets|took|bowled by|who (got|took)|required run rate/.test(q)) return refusal
+  // Do not answer questions about people, countries, time periods or ranges outside the supported vocabulary.
+  const vocab=new Set(('what whats who whos how many much is are was were has have had did do does the a an of in for at from to on and this it now currently current live so far please tell me give show can you about match game innings today india ind australia aus indias australias first second team batting scored score runs run top most scorer leading batter highest rate crr wickets wicket outs out target need needed left chase required win sixes fours last delivery ball balls overs scorecard lost hit got still 4s 6s').split(' '))
+  const words=q.replace(/[’']s\b/g,'s').match(/[a-z0-9]+/g)||[]
+  if(!words.length || words.some(w=>!vocab.has(w)) || /[^a-z0-9’'?.!,\s]/.test(q))return refusal
   const allPlayers=Object.values(teams).flatMap(t=>t.players)
   if(allPlayers.some(name=>q.includes(name.split(' ')[1].toLowerCase()))) return refusal
   const requested=/australia|\baus\b|first innings/.test(q)?1:/india|\bind\b|second innings/.test(q)?2:last.innings
@@ -36,7 +40,8 @@ export async function answer(model,balls,question){
   }
   if(requested!==last.innings && /target|need/.test(q)) return refusal
   const local=Object.keys(patterns).find(k=>patterns[k].test(q))
+  if(!local || (words.includes('who') && local!=='top'))return refusal
   const id=await model.choose('Which fact directly answers the exact question? Reject any unsupported qualifiers, specific players, speculation or unrelated requests.',question,{...facts,unknown:'Cannot answer'})
-  if(id==='unknown') return refusal
-  return facts[id || local] || refusal
+  if(id && id!==local)return refusal
+  return facts[local]
 }
