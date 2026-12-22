@@ -15,7 +15,7 @@ export function Feed({balls,catchUp,missed}){
     </div>
     <div className="feed">{selected.slice(0,count).map(b=><article className="delivery" key={b.seq}>
       {b.inningsEnd&&<div className="over-end">{b.team} innings complete · {b.score.runs}/{b.score.wickets}</div>}
-      <time>{stamp(b)}</time><Ball b={b}/>
+      <span className="over-label">{stamp(b)}</span><Ball b={b}/>
       <div className="copy"><strong>{b.bowler} to {b.batter}</strong><div>{line(b)}</div></div>
       <span className="running">{b.team} {b.score.runs}/{b.score.wickets}</span>
     </article>)}</div>

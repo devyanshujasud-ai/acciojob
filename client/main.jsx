@@ -65,7 +65,7 @@ function App(){
             {page!=='Leaderboard'&&<Board user={user} board={data.leaderboard} go={()=>go('Leaderboard')}/>}
           </aside>
         </div>
-        <a className="jump" href="#predict"><Target/>Predict</a>
+        <a className="jump" href="#predict" onClick={e=>{e.preventDefault();document.getElementById('predict').scrollIntoView();document.querySelector('#predict .choices button:not(:disabled)')?.focus({preventScroll:true})}}><Target/>Predict</a>
         <footer>Simulated T20 · Match {last.cycle} · Continuously replaying with new deliveries</footer>
       </>}
     </main>

@@ -9,7 +9,7 @@
 .feed{padding:0 24px}
 .delivery{display:grid;grid-template-columns:34px 40px 1fr auto;gap:15px;align-items:center;padding:19px 0;border-bottom:1px solid var(--line)}
 .delivery:last-child{border:0}
-.delivery time,.running{font-size:13px;color:var(--sub);font-weight:550}
+.delivery .over-label,.running{font-size:13px;color:var(--sub);font-weight:550}
 .delivery .ball{width:39px;height:39px;font-size:16px}
 .copy strong{font-weight:650}
 .copy>div{font-size:13px;color:#b0bdcc;margin-top:3px}

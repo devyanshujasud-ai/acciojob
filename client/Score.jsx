@@ -21,7 +21,7 @@ export function Score({balls,status}){
   const form=balls.filter(v=>v.innings===b.innings && v.over>b.over-5)
   return <section className="score panel" aria-label="Live scoreboard">
     <div className="stadium">
-      <div className="meta"><span className={'live '+(status==='Live'?'':'paused')}><i/>{status}</span><strong>T20 International</strong><span className="divider"/><span className="venue"><MapPin/>Wankhede Stadium, Mumbai</span></div>
+      <div className="meta"><span className={'live '+(status==='Live'?'':'paused')}><i/>{status}</span><strong>T20 Demo</strong><span className="divider"/><span className="venue"><MapPin/>Wankhede Stadium, Mumbai</span></div>
       <h1 className="sr">India versus Australia</h1>
       <div className="teams">
         <Team id="IND" score={balls.findLast(x=>x.team==='IND')?.score} active={b.team==='IND'&&!b.inningsEnd}/>
