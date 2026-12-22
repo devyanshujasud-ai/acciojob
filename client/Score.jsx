@@ -1,4 +1,4 @@
-import {MapPin} from 'lucide-react'
+import {MapPin,Target} from 'lucide-react'
 import india from 'flag-icons/flags/4x3/in.svg'
 import australia from 'flag-icons/flags/4x3/au.svg'
 import {situation} from '../shared/stats.js'
@@ -35,7 +35,9 @@ export function Score({balls,status}){
       <div><span title="Required run rate">RRR</span><b>{b.target&&!b.matchEnd?need.toFixed(2):'—'}</b></div>
       <div><span>Target</span><b>{b.target??'—'}</b></div>
       <div><span>Last {Math.min(5,b.over)} ov</span><b>{form.reduce((n,x)=>n+x.runs,0)}/{form.filter(x=>x.wicket).length}</b></div>
-      <div className="this"><span>This over</span><div className="balls">{over.map(b=><Ball key={b.seq} b={b}/>)}{Array.from({length:pending},(_,i)=><Ball key={'e'+i}/>)}</div></div>
+      <div className="this"><span>This over</span><div className="balls">{over.map(b=><Ball key={b.seq} b={b}/>)}{Array.from({length:pending},(_,i)=><Ball key={'e'+i}/>)}</div>
+        <a className="jump" href="#predict" onClick={e=>{e.preventDefault();document.getElementById('predict').scrollIntoView();document.querySelector('#predict .choices button:not(:disabled)')?.focus({preventScroll:true})}}><Target/>Predict</a>
+      </div>
     </div>
   </section>
 }

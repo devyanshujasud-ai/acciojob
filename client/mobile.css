@@ -21,10 +21,9 @@
   main.wrap{padding:15px 0}
   .columns{grid-template-columns:100%;margin-top:14px}
   .primary{min-width:0}
-  .jump{display:flex;position:fixed;right:16px;bottom:20px;box-shadow:0 6px 20px #0008;border-radius:30px}
+  .jump{display:flex;padding:6px 9px;font-size:12px;gap:4px}
+  .jump svg{width:15px;height:15px}
   #predict{scroll-margin-top:20px}
-  body:has(#predict:target) .jump{display:none}
-  .jump{position:sticky;margin:12px 0 0 auto;width:max-content;bottom:12px;background:#b4f549;right:0}
   .stadium{padding:19px 10px}
   .teams{max-width:520px;grid-template-columns:1fr 60px 1fr;margin:22px auto}
   .flag{width:60px}
@@ -66,7 +65,8 @@
   .yet{font-size:28px;margin-top:5px}
   .equation{font-size:14px}
   .metrics>div:not(.this){flex-direction:column;gap:0;padding:10px 0}
-  .metrics .this{gap:10px}
+  .metrics .this{gap:8px;padding:10px 4px}
+  .this .balls{gap:4px}
   .ball{width:25px;height:25px;font-size:11px}
   .tabs{padding:0 10px;gap:9px;justify-content:space-between}
   .tabs button{font-size:12px;gap:4px}
@@ -85,7 +85,11 @@
   h2{font-size:17px}
   .pad,.dialog{padding:16px}
 }
-@media(max-width:370px){
+@media(max-width:389px){
+  .jump svg{display:none}
+  .metrics .this>span{font-size:9px}
+  .this .ball{width:22px;height:22px}
+  .jump{font-size:11px;padding:6px}
   .venue{max-width:104px;line-height:1.2}
   nav button{font-size:11px}
   .tabs button svg{display:none}
