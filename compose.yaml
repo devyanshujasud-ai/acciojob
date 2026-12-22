@@ -1,0 +1,25 @@
+x-krikbuzz: &worker
+  build: .
+  volumes:
+    - cricket:/data
+  environment:
+    REDIS_URL: redis://redis:6379
+  depends_on:
+    redis:
+      condition: service_healthy
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 8
+  east:
+    <<: *worker
+    ports: ["127.0.0.1:3000:3000"]
+  west:
+    <<: *worker
+    ports: ["127.0.0.1:3001:3000"]
+volumes:
+  cricket:
