@@ -2,7 +2,7 @@ import {generateVAPIDKeys,sendNotification} from 'web-push'
 import {check,limit} from './validation.js'
 import {line} from '../shared/commentary.js'
 export function push(app,db,env){
-  db.exec('CREATE TABLE IF NOT EXISTS vapid(id INTEGER PRIMARY KEY, body TEXT)')
+  db.run('CREATE TABLE IF NOT EXISTS vapid(id INTEGER PRIMARY KEY, body TEXT)')
   let keys
   if(env.VAPID_PUBLIC && env.VAPID_PRIVATE) keys={publicKey:env.VAPID_PUBLIC,privateKey:env.VAPID_PRIVATE}
   else {
