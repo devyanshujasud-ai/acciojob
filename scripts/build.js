@@ -5,7 +5,7 @@ import sharp from 'sharp'
 await mkdir('dist',{recursive:true})
 await cp('public','dist',{recursive:true})
 for(const size of [192,512]) await sharp('public/mark.svg',{density:1200}).resize(size,size).flatten({background:'#0e131b'}).png().toFile('dist/icon-'+size+'.png')
-await build({entryPoints:['client/main.jsx'],bundle:true,minify:true,jsx:'automatic',outfile:'dist/app.js',loader:{'.woff2':'file','.svg':'file'},define:{'process.env.NODE_ENV':'"production"'}})
+await build({entryPoints:['client/main.jsx'],bundle:true,external:['/stadium.webp'],minify:true,jsx:'automatic',outfile:'dist/app.js',loader:{'.woff2':'file','.svg':'file'},define:{'process.env.NODE_ENV':'"production"'}})
 const files=(await readdir('dist')).filter(f=>f!=='sw.js' && !f.endsWith('.txt'))
 const hash=createHash('sha256')
 for(const file of files) hash.update(await readFile('dist/'+file))
