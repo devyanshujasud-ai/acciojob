@@ -15,19 +15,25 @@ export function hub(server, db, journal) {
     }
     if (rows.length === 128) return setImmediate(() => drain(ws))
     ws.replaying = false
+    if (ws.markReplay) {
+      ws.send(JSON.stringify({ type: 'caughtUp', seq: ws.seq }))
+      ws.markReplay = false
+    }
   }
   server.on('upgrade', (req, socket, head) => {
-    let since
+    let since, markReplay
     try {
       const url = new URL(req.url, 'http://localhost')
       if (url.pathname !== '/ws' || url.searchParams.get('matchId') !== 'demo') throw Error()
       since = cursor(url.searchParams.get('since') ?? '0')
+      markReplay = url.searchParams.get('markReplay') === '1'
       if (since > journal.latest().seq) throw Error()
     } catch {
       return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
       ws.seq = since
+      ws.markReplay = markReplay
       ws.alive = true
       ws.on('error', () => ws.terminate())
       ws.on('pong', () => {

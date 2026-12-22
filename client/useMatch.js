@@ -21,6 +21,10 @@ export function useMatch() {
       delay = Math.min(8000, delay * 1.6)
     }
     function accept(event) {
+      if (event.type === 'caughtUp') {
+        reconnecting = false
+        setStatus('Live')
+      }
       if (event.type === 'ball') {
         if (event.seq <= cursor) return
         if (event.seq !== cursor + 1) {
@@ -61,7 +65,7 @@ export function useMatch() {
       ws = new WebSocket(
         (location.protocol === 'https:' ? 'wss://' : 'ws://') +
           location.host +
-          '/ws?matchId=demo&since=' +
+          '/ws?matchId=demo&markReplay=1&since=' +
           cursor,
       )
       ws.onmessage = (e) => accept(JSON.parse(e.data))
@@ -70,7 +74,7 @@ export function useMatch() {
         schedule()
       }
       ws.onopen = async () => {
-        setStatus('Live')
+        if (reconnecting) setStatus('Catching up')
         delay = 500
         if (reconnecting) {
           const current = ws
@@ -87,10 +91,7 @@ export function useMatch() {
               leaderboard: fresh.leaderboard,
               summaries: fresh.summaries,
             }))
-          } catch {
-          } finally {
-            if (current === ws) reconnecting = false
-          }
+          } catch { /* Keep the socket even if ancillary history is unavailable. */ }
         }
       }
     }
@@ -99,7 +100,7 @@ export function useMatch() {
         const fresh = await request(matchPath)
         if (stopped) return
         const prev = load('score')?.balls.at(-1)?.seq
-        if (prev && prev < fresh.match.seq - 1) setMissed(fresh.balls.filter((b) => b.seq > prev))
+        if (prev && prev < fresh.match.seq) setMissed(fresh.balls.filter((b) => b.seq > prev))
         setData(fresh)
         cursor = fresh.match.seq
         connect()
@@ -107,7 +108,11 @@ export function useMatch() {
         schedule()
       }
     }
-    const resume = () => setRetry((n) => n + 1)
+    const resume = () => {
+      clearTimeout(timer)
+      if (!cursor) { setRetry((n) => n + 1); return }
+      if (ws?.readyState === WebSocket.CLOSED) connect()
+    }
     const offline = () => {
       setStatus('Offline')
       ws?.close()
