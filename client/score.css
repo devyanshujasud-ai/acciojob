@@ -1,0 +1,39 @@
+.score{border-color:#2b384b;background:#101824}
+.stadium{background:linear-gradient(0deg,#071120f7,#08132957 29%,#04132a15 70%),url('/stadium.webp') center/100% 114% no-repeat;padding:24px 16px 23px;text-align:center}
+.meta,.venue,.teams,.team,.country,.total,.live,.metrics,.metrics>div,.vs,.ball{display:flex;align-items:center;justify-content:center}
+.meta{gap:14px;font-size:13px;font-weight:500;color:#ced8eb}
+.meta strong{font-weight:600}
+.venue{gap:5px}
+.venue svg{width:15px}
+.divider{height:13px;width:1px;background:#a6b0bf77}
+.live{text-transform:uppercase;gap:6px;border-radius:6px;padding:4px 10px;font-size:11px;color:white;background:#e42f47;font-weight:800;letter-spacing:1px}
+.live i,.chart i{background:currentColor;width:7px;height:7px;border-radius:50%}
+.live.paused{background:#774f17}
+.teams{max-width:740px;margin:24px auto 22px;display:grid;grid-template-columns:1fr 90px 1fr}
+.team{gap:21px;justify-content:flex-end;text-shadow:0 2px 8px #030e22}
+.flag{width:83px;border-radius:9px;border:1px solid #ffffff30;box-shadow:0 4px 14px #030a2366}
+.country{letter-spacing:.3px;font-weight:700;font-size:20px;line-height:1.2;justify-content:flex-start;gap:12px}
+.bat{width:7px;height:16px;transform:rotate(38deg);border-radius:1px;background:var(--lime);position:relative}
+.bat:before{content:"";width:3px;height:6px;position:absolute;left:2px;top:-7px;background:inherit}
+.total{justify-content:flex-start;gap:10px;align-items:baseline}
+.total b,.yet,.vs{font:700 62px/1 Barlow,Impact,sans-serif;letter-spacing:-1px}
+.total span{font-size:18px;color:#d5dfed;font-weight:500;letter-spacing:-.5px}
+.AUS,.AUS .total,.AUS .country{flex-direction:row-reverse}
+.yet{font-size:42px;line-height:1.47}
+.vs{font-size:24px;font-style:italic;color:#96abc8;letter-spacing:0}
+.equation{font-weight:650;color:var(--lime);font-size:17px;text-shadow:0 2px 4px #030c1b}
+.metrics{border-top:1px solid var(--line);padding:18px 0;background:#111a26}
+.metrics>div{gap:10px;min-height:28px;padding:0 clamp(22px,3vw,44px);border-right:1px solid #324050}
+.metrics>div>span{text-transform:uppercase;font-weight:600;font-size:12px;letter-spacing:.6px;color:var(--sub);white-space:nowrap}
+.metrics b{font-size:17px}
+.metrics .this{padding-right:0;border:0;gap:16px}
+.metrics>div:first-child{padding-left:0}
+.balls{flex-wrap:wrap;gap:7px}
+.ball{width:30px;height:30px;font-size:13px;background:#2a3444;color:#f7f9ff;font-weight:700;border-radius:50%;flex:none}
+.vempty{background:transparent;border:1px dashed #536277}
+.v0{color:#c0cad9}
+.v4{background:#2776ef}
+.v6{background:#8c55f5}
+.vW{background:#ee405c}
+.vNb,.vWd{background:#f8ba54;color:#241500}
+@media(min-width:801px) and (max-width:1080px){.metrics>div{padding:0 14px}.metrics .this{gap:8px}.metrics .balls{gap:4px}.metrics .ball{width:25px;height:25px}.header{gap:12px}nav{gap:15px}.actions{gap:8px}.signin{padding:9px 14px}nav button{font-size:13px;gap:5px}}
