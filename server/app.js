@@ -38,6 +38,7 @@ export async function createApp(env={},auto=true){
   app.use((req,res)=>res.status(404).json({error:'Not found.'}))
   app.use((err,req,res,next)=>{
     const status=err.status||500
+    if(res.headersSent)return next(err)
     if(status>=500) console.error(err.code||err.name)
     res.status(status).json({error:status>=500?'Temporary server error.':err.type?'Invalid request body.':err.message})
   })

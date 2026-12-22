@@ -15,9 +15,25 @@ export function routes({app,db,journal,quiz,chat,publish,model,fan,admin,tick}){
     const match=state()
     res.json({match,balls:journal.current(match.cycle),summaries:journal.summaries(match.cycle),leaderboard:quiz.board(),chat:chat.history()})
   })
-  app.get(prefix+'/balls',(req,res)=>{
+  app.get(prefix+'/balls',async(req,res)=>{
     const since=cursor(req.query.since)
-    res.json({balls:journal.since(since)})
+    const head=journal.latest().seq
+    let cursorSeq=since
+    res.type('json').write('{"balls":[')
+    // Bound each read, honour socket backpressure, and keep a stable high-water mark.
+    while(cursorSeq<head && !res.destroyed){
+      const rows=db.all('SELECT seq,body FROM balls WHERE seq>? AND seq<=? ORDER BY seq LIMIT 256',cursorSeq,head)
+      if(!rows.length)break
+      const chunk=(cursorSeq===since?'':',')+rows.map(r=>r.body).join(',')
+      cursorSeq=rows.at(-1).seq
+      if(!res.write(chunk))await new Promise(resolve=>{
+        const ready=()=>{res.off('close',ready);res.off('drain',ready);resolve()}
+        res.once('drain',ready)
+        res.once('close',ready)
+      })
+      await new Promise(resolve=>setImmediate(resolve))
+    }
+    if(!res.destroyed)res.end(']}')
   })
   app.get(prefix+'/leaderboard',(_,res)=>res.json({leaderboard:quiz.board()}))
   app.get(prefix+'/predictions',fan,(req,res)=>res.json({predictions:quiz.history(req.user.id)}))

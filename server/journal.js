@@ -8,7 +8,6 @@ export function journal(db){
   })
   return {
     latest,insert,
-    since:seq=>db.all('SELECT body FROM balls WHERE seq>? ORDER BY seq',seq).map(unpack),
     current:(cycle=latest().cycle)=>db.all('SELECT body FROM balls WHERE cycle=? ORDER BY seq',cycle).map(unpack),
     annotate(seq,commentary){
       db.run("UPDATE balls SET body=json_set(body,'$.commentary',?) WHERE seq=?",commentary,seq)
