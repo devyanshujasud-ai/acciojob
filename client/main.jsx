@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Radio,Trophy,ChartNoAxesColumn,Bell,ClipboardList,MessagesSquare,Sparkles,AudioLines,CircleUserRound,Target} from 'lucide-react'
+import {Radio,Trophy,ChartNoAxesColumn,Bell,ClipboardList,MessagesSquare,Sparkles,AudioLines,CircleUserRound} from 'lucide-react'
+import {Crease} from './Crease.jsx'
 import {Account} from './Account.jsx'
 import {Alerts} from './Alerts.jsx'
 import {Score} from './Score.jsx'
@@ -62,10 +63,10 @@ function App(){
           </div>
           <aside className="stack">
             <Predict ball={last} board={data.leaderboard} user={user} login={login}/>
+            <Crease balls={data.balls}/>
             {page!=='Leaderboard'&&<Board user={user} board={data.leaderboard} go={()=>go('Leaderboard')}/>}
           </aside>
         </div>
-        <a className="jump" href="#predict" onClick={e=>{e.preventDefault();document.getElementById('predict').scrollIntoView();document.querySelector('#predict .choices button:not(:disabled)')?.focus({preventScroll:true})}}><Target/>Predict</a>
         <footer>Simulated T20 · Match {last.cycle} · Continuously replaying with new deliveries</footer>
       </>}
     </main>

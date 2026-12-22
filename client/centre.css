@@ -52,3 +52,4 @@ td:nth-child(2){font-weight:750}
 .chart i{color:#ff5c72}
 .chart [aria-pressed=true] span{background:var(--lime)}
 li{margin:8px 0}
+.crease .row{margin-top:13px}.crease .row:last-child{border-top:1px solid var(--line);padding-top:13px}.crease span{color:var(--lime)}.crease small{font-size:13px}
