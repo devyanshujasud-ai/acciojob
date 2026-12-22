@@ -9,7 +9,7 @@ export async function moderate(model, text) {
     .replace(/[@4]/g, 'a')
     .replace(/[!1]/g, 'i')
     .replace(/[.$*_-]/g, '')
-  check(!abuse.test(normalized), 422, 'Keep the conversation respectful.')
+  check(!abuse.test(text) && !abuse.test(normalized), 422, 'Keep the conversation respectful.')
   const decision = await model.choose(
     'Classify chat. Block threats, insults, slurs, harassment, sexual or abusive content in any language.',
     text,
@@ -18,6 +18,7 @@ export async function moderate(model, text) {
   check(decision !== 'block', 422, 'Keep the conversation respectful.')
 }
 export function chat(db, model) {
+  db.run('CREATE INDEX IF NOT EXISTS recent_messages ON chat(user,timestamp)')
   const history = () =>
     db
       .all(
