@@ -30,7 +30,7 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     res.json({
       match,
       balls: journal.current(match.cycle),
-      summaries: journal.summaries(match.cycle),
+      summaries: [...journal.summaries(match.cycle - 1), ...journal.summaries(match.cycle)],
       leaderboard: quiz.board(),
       chat: chat.history(),
     })

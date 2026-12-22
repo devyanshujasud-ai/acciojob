@@ -45,7 +45,8 @@ export function Insights({ balls, summaries }) {
     <Innings balls={balls}>
       {({ overs, top }, selected) => {
         const end = selected.at(-1)
-        const recap = summaries.find((s) => s.innings === end.innings)
+        const recap = summaries.find((s) => s.cycle === end.cycle && s.innings === end.innings)
+        const previous = summaries.filter((s) => s.cycle === end.cycle - 1)
         return (
           <>
             <Chart key={end.innings} overs={overs} />
@@ -64,6 +65,21 @@ export function Insights({ balls, summaries }) {
                 Top scorer so far · {top.name} ({top.runs} runs). A three-point recap appears when
                 the innings ends.
               </p>
+            )}
+            {previous.length > 0 && (
+              <details>
+                <summary>Previous match · Three highlights per innings</summary>
+                {previous.map((s) => (
+                  <div key={s.innings}>
+                    <h3>{s.team}</h3>
+                    <ul>
+                      {s.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </details>
             )}
           </>
         )

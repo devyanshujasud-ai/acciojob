@@ -35,7 +35,11 @@ export function useMatch() {
         if (reconnecting) setMissed((old) => [...old.slice(-249), event])
         setData((d) =>
           d.balls.at(-1).cycle !== event.cycle
-            ? { ...d, balls: [event], summaries: [] }
+            ? {
+                ...d,
+                balls: [event],
+                summaries: d.summaries.filter((s) => s.cycle === event.cycle - 1),
+              }
             : { ...d, balls: [...d.balls, event] },
         )
       }
@@ -46,10 +50,15 @@ export function useMatch() {
         }))
       if (event.type === 'summary')
         setData((d) =>
-          event.cycle === d.balls.at(-1).cycle
+          event.cycle >= d.balls.at(-1).cycle - 1
             ? {
                 ...d,
-                summaries: [...d.summaries.filter((s) => s.innings !== event.innings), event],
+                summaries: [
+                  ...d.summaries.filter(
+                    (s) => s.innings !== event.innings || s.cycle !== event.cycle,
+                  ),
+                  event,
+                ],
               }
             : d,
         )
@@ -91,7 +100,9 @@ export function useMatch() {
               leaderboard: fresh.leaderboard,
               summaries: fresh.summaries,
             }))
-          } catch { /* Keep the socket even if ancillary history is unavailable. */ }
+          } catch {
+            /* Keep the socket even if ancillary history is unavailable. */
+          }
         }
       }
     }
@@ -110,7 +121,10 @@ export function useMatch() {
     }
     const resume = () => {
       clearTimeout(timer)
-      if (!cursor) { setRetry((n) => n + 1); return }
+      if (!cursor) {
+        setRetry((n) => n + 1)
+        return
+      }
       if (ws?.readyState === WebSocket.CLOSED) connect()
     }
     const offline = () => {
