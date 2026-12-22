@@ -1,9 +1,9 @@
-import {DatabaseSync} from 'node:sqlite'
-import {mkdirSync} from 'node:fs'
-import {dirname} from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 
 export function database(path) {
-  mkdirSync(dirname(path),{recursive:true})
+  mkdirSync(dirname(path), { recursive: true })
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA busy_timeout=3000;
@@ -28,20 +28,20 @@ export function database(path) {
     CREATE TABLE IF NOT EXISTS subscriptions (endpoint TEXT PRIMARY KEY, body TEXT);
   `)
   return {
-    run: (sql,...params)=>db.prepare(sql).run(...params),
-    one: (sql,...params)=>db.prepare(sql).get(...params),
-    all: (sql,...params)=>db.prepare(sql).all(...params),
+    run: (sql, ...params) => db.prepare(sql).run(...params),
+    one: (sql, ...params) => db.prepare(sql).get(...params),
+    all: (sql, ...params) => db.prepare(sql).all(...params),
     atomic(fn) {
       db.exec('BEGIN IMMEDIATE')
       try {
-        const result=fn()
+        const result = fn()
         db.exec('COMMIT')
         return result
-      } catch(error) {
+      } catch (error) {
         db.exec('ROLLBACK')
         throw error
       }
     },
-    close:()=>db.close()
+    close: () => db.close(),
   }
 }

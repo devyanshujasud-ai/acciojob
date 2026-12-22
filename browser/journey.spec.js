@@ -1,8 +1,8 @@
-import {test,expect} from '@playwright/test'
-import {randomUUID} from 'node:crypto'
-test('a guest explores the match, joins, chats and makes a pick',async({page})=>{
+import { test, expect } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+test('a guest explores the match, joins, chats and makes a pick', async ({ page }) => {
   await page.goto('/')
-  const button=name=>page.getByRole('button',{name,exact:true})
+  const button = (name) => page.getByRole('button', { name, exact: true })
   await button('Catch me up').click()
   await expect(page.getByRole('dialog')).toContainText('deliveries')
   await page.keyboard.press('Escape')
@@ -13,7 +13,7 @@ test('a guest explores the match, joins, chats and makes a pick',async({page})=>
   await button('Sign in to chat').click()
   await button('New fan? Create an account').click()
   await page.getByLabel('Display name').fill('Sam')
-  await page.getByLabel('Email').fill(randomUUID()+'@example.test')
+  await page.getByLabel('Email').fill(randomUUID() + '@example.test')
   await page.getByLabel('Password').fill(randomUUID())
   await button('Create account').click()
   await page.getByLabel('Chat message').fill('Great cricket!')
@@ -25,14 +25,14 @@ test('a guest explores the match, joins, chats and makes a pick',async({page})=>
   await button('Leaderboard').click()
   await expect(page.locator('.primary')).toContainText('Sam (you)')
 })
-test('cached shell exposes the last scorecard without a network',async({page,context})=>{
+test('cached shell exposes the last scorecard without a network', async ({ page, context }) => {
   await page.goto('/')
   await expect(page.locator('.live')).toHaveText('Live')
-  await page.evaluate(()=>navigator.serviceWorker.ready)
+  await page.evaluate(() => navigator.serviceWorker.ready)
   await context.setOffline(true)
-  await page.reload({waitUntil:'domcontentloaded'})
+  await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator('.live')).toHaveText('Offline')
-  await page.getByRole('button',{name:'Scorecard'}).click()
+  await page.getByRole('button', { name: 'Scorecard' }).click()
   await expect(page.getByRole('table').first()).toContainText('Batting')
   await context.setOffline(false)
   await expect(page.locator('.live')).toHaveText('Live')

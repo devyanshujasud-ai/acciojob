@@ -1,101 +1,368 @@
-@media(max-width:940px){
-  .tabs{gap:20px;padding:0 16px}
-  .tabs button{font-size:13px}
-  .filters,.feed{padding-left:16px;padding-right:16px}
-  .columns{gap:14px;grid-template-columns:minmax(0,1.8fr) minmax(287px,1fr)}
-  .pad{padding:17px}
-  .running{display:none}
-  .delivery{grid-template-columns:32px 36px 1fr;gap:12px}
-  .pills button{padding:6px 10px}
+@media (max-width: 940px) {
+  .tabs {
+    gap: 20px;
+    padding: 0 16px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .filters,
+  .feed {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .columns {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.8fr) minmax(287px, 1fr);
+  }
+  .pad {
+    padding: 17px;
+  }
+  .running {
+    display: none;
+  }
+  .delivery {
+    grid-template-columns: 32px 36px 1fr;
+    gap: 12px;
+  }
+  .pills button {
+    padding: 6px 10px;
+  }
 }
-@media(max-width:800px){
-  .wrap{width:min(94%,680px)}
-  .header{height:auto;flex-wrap:wrap;gap:0}
-  .brand{font-size:23px;height:60px}
-  .brand img{width:33px}
-  .signin{padding:8px 16px;font-size:13px}
-  .actions{gap:12px}
-  nav{order:3;height:46px;width:100%;justify-content:space-between;gap:8px}
-  nav button{font-size:13px;gap:6px}
-  nav button svg{width:16px}
-  main.wrap{padding:15px 0}
-  .columns{grid-template-columns:100%;margin-top:14px}
-  .primary{min-width:0}
-  .jump{display:flex;padding:6px 9px;font-size:12px;gap:4px}
-  .jump svg{width:15px;height:15px}
-  #predict{scroll-margin-top:20px}
-  .stadium{padding:19px 10px}
-  .teams{max-width:520px;grid-template-columns:1fr 60px 1fr;margin:22px auto}
-  .flag{width:60px}
-  .country{font-size:16px}
-  .team{gap:14px}
-  .total{gap:6px}
-  .total b{font-size:46px}
-  .total span{font-size:14px}
-  .yet{font-size:30px}
-  .metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:0}
-  .metrics>div,.metrics>div:first-child{border:none;padding:13px 0;gap:6px}
-  .metrics .this{grid-column:1/-1;border-top:1px solid var(--line);padding:12px;flex-wrap:wrap}
-  .metrics b{font-size:15px}
-  .metrics>div>span{font-size:11px}
-  .tabs{justify-content:space-around;height:54px}
-  footer{padding-bottom:70px}
+@media (max-width: 800px) {
+  .wrap {
+    width: min(94%, 680px);
+  }
+  .header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .brand {
+    font-size: 23px;
+    height: 60px;
+  }
+  .brand img {
+    width: 33px;
+  }
+  .signin {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  nav {
+    order: 3;
+    height: 46px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  nav button svg {
+    width: 16px;
+  }
+  main.wrap {
+    padding: 15px 0;
+  }
+  .columns {
+    grid-template-columns: 100%;
+    margin-top: 14px;
+  }
+  .primary {
+    min-width: 0;
+  }
+  .jump {
+    display: flex;
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .jump svg {
+    width: 15px;
+    height: 15px;
+  }
+  #predict {
+    scroll-margin-top: 20px;
+  }
+  .stadium {
+    padding: 19px 10px;
+  }
+  .teams {
+    max-width: 520px;
+    grid-template-columns: 1fr 60px 1fr;
+    margin: 22px auto;
+  }
+  .flag {
+    width: 60px;
+  }
+  .country {
+    font-size: 16px;
+  }
+  .team {
+    gap: 14px;
+  }
+  .total {
+    gap: 6px;
+  }
+  .total b {
+    font-size: 46px;
+  }
+  .total span {
+    font-size: 14px;
+  }
+  .yet {
+    font-size: 30px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0;
+  }
+  .metrics > div,
+  .metrics > div:first-child {
+    border: none;
+    padding: 13px 0;
+    gap: 6px;
+  }
+  .metrics .this {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--line);
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .metrics b {
+    font-size: 15px;
+  }
+  .metrics > div > span {
+    font-size: 11px;
+  }
+  .tabs {
+    justify-content: space-around;
+    height: 54px;
+  }
+  footer {
+    padding-bottom: 70px;
+  }
 }
-@media(max-width:570px){
-  .panel{border-radius:13px}
-  .header{padding:0 4px}
-  nav button{font-size:12px;flex-direction:column;gap:3px}
-  nav{height:57px}
-  .meta{font-size:10px;gap:7px}
-  .venue svg{display:none}
-  .live{font-size:9px;gap:4px;padding:4px 6px}
-  .live i{width:5px;height:5px}
-  .stadium{padding:15px 6px;background-size:100% 100%,100% 100%}
-  .teams{grid-template-columns:1fr 32px 1fr;margin:21px auto 15px}
-  .team{display:block;position:relative}
-  .country,.total,.AUS .total,.AUS .country{justify-content:center;flex-direction:row;gap:5px}
-  .country{font-size:15px;line-height:22px;padding-left:34px;display:inline-flex;letter-spacing:0;position:relative}
-  .bat{display:none}
-  .flag{width:28px;border-radius:4px;position:absolute;top:0;left:calc(50% - 36px)}
-  .AUS .flag{left:calc(50% - 51px)}
-  .total b{font-size:40px}
-  .total{margin-top:5px}
-  .total span{font-size:13px}
-  .vs{font-size:18px}
-  .yet{font-size:28px;margin-top:5px}
-  .equation{font-size:14px}
-  .metrics>div:not(.this){flex-direction:column;gap:0;padding:10px 0}
-  .metrics .this{gap:8px;padding:10px 4px}
-  .this .balls{gap:4px}
-  .ball{width:25px;height:25px;font-size:11px}
-  .tabs{padding:0 10px;gap:9px;justify-content:space-between}
-  .tabs button{font-size:12px;gap:4px}
-  .tabs svg{width:15px}
-  .filters,.feed{padding-left:12px;padding-right:12px}
-  .filters{gap:6px;flex-wrap:wrap;padding-top:13px}
-  .filters .pills{gap:4px}
-  .filters button{font-size:11px;gap:4px}
-  .filters .pills button{padding:5px 8px}
-  .delivery{gap:9px;grid-template-columns:26px 32px 1fr;padding:15px 0}
-  .delivery .ball{width:31px;height:31px;font-size:13px}
-  .delivery .over-label,.copy>div{font-size:12px}
-  .copy{font-size:13px}
-  th,td{padding:10px 3px;font-size:12px}
-  .rank{font-size:12px;gap:7px}
-  h2{font-size:17px}
-  .pad,.dialog{padding:16px}
+@media (max-width: 570px) {
+  .panel {
+    border-radius: 13px;
+  }
+  .header {
+    padding: 0 4px;
+  }
+  nav button {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  nav {
+    height: 57px;
+  }
+  .meta {
+    font-size: 10px;
+    gap: 7px;
+  }
+  .venue svg {
+    display: none;
+  }
+  .live {
+    font-size: 9px;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  .live i {
+    width: 5px;
+    height: 5px;
+  }
+  .stadium {
+    padding: 15px 6px;
+    background-size:
+      100% 100%,
+      100% 100%;
+  }
+  .teams {
+    grid-template-columns: 1fr 32px 1fr;
+    margin: 21px auto 15px;
+  }
+  .team {
+    display: block;
+    position: relative;
+  }
+  .country,
+  .total,
+  .AUS .total,
+  .AUS .country {
+    justify-content: center;
+    flex-direction: row;
+    gap: 5px;
+  }
+  .country {
+    font-size: 15px;
+    line-height: 22px;
+    padding-left: 34px;
+    display: inline-flex;
+    letter-spacing: 0;
+    position: relative;
+  }
+  .bat {
+    display: none;
+  }
+  .flag {
+    width: 28px;
+    border-radius: 4px;
+    position: absolute;
+    top: 0;
+    left: calc(50% - 36px);
+  }
+  .AUS .flag {
+    left: calc(50% - 51px);
+  }
+  .total b {
+    font-size: 40px;
+  }
+  .total {
+    margin-top: 5px;
+  }
+  .total span {
+    font-size: 13px;
+  }
+  .vs {
+    font-size: 18px;
+  }
+  .yet {
+    font-size: 28px;
+    margin-top: 5px;
+  }
+  .equation {
+    font-size: 14px;
+  }
+  .metrics > div:not(.this) {
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 0;
+  }
+  .metrics .this {
+    gap: 8px;
+    padding: 10px 4px;
+  }
+  .this .balls {
+    gap: 4px;
+  }
+  .ball {
+    width: 25px;
+    height: 25px;
+    font-size: 11px;
+  }
+  .tabs {
+    padding: 0 10px;
+    gap: 9px;
+    justify-content: space-between;
+  }
+  .tabs button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tabs svg {
+    width: 15px;
+  }
+  .filters,
+  .feed {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .filters {
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 13px;
+  }
+  .filters .pills {
+    gap: 4px;
+  }
+  .filters button {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .filters .pills button {
+    padding: 5px 8px;
+  }
+  .delivery {
+    gap: 9px;
+    grid-template-columns: 26px 32px 1fr;
+    padding: 15px 0;
+  }
+  .delivery .ball {
+    width: 31px;
+    height: 31px;
+    font-size: 13px;
+  }
+  .delivery .over-label,
+  .copy > div {
+    font-size: 12px;
+  }
+  .copy {
+    font-size: 13px;
+  }
+  th,
+  td {
+    padding: 10px 3px;
+    font-size: 12px;
+  }
+  .rank {
+    font-size: 12px;
+    gap: 7px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .pad,
+  .dialog {
+    padding: 16px;
+  }
 }
-@media(max-width:389px){
-  .jump svg{display:none}
-  .metrics .this>span{font-size:9px}
-  .this .ball{width:22px;height:22px}
-  .jump{font-size:11px;padding:6px}
-  .venue{max-width:104px;line-height:1.2}
-  nav button{font-size:11px}
-  .tabs button svg{display:none}
-  .tabs{gap:5px}
-  .filters{justify-content:center}
-  .metrics .this{gap:6px}
-  .balls{gap:4px}
-  .equation{font-size:13px}
+@media (max-width: 389px) {
+  .jump svg {
+    display: none;
+  }
+  .metrics .this > span {
+    font-size: 9px;
+  }
+  .this .ball {
+    width: 22px;
+    height: 22px;
+  }
+  .jump {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .venue {
+    max-width: 104px;
+    line-height: 1.2;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  .tabs button svg {
+    display: none;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .filters {
+    justify-content: center;
+  }
+  .metrics .this {
+    gap: 6px;
+  }
+  .balls {
+    gap: 4px;
+  }
+  .equation {
+    font-size: 13px;
+  }
 }
