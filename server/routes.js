@@ -3,7 +3,19 @@ import { compact } from '../shared/codec.js'
 import { windowFor } from '../shared/quiz.js'
 import { explain } from './questions.js'
 import { clean, check, cursor, limit } from './validation.js'
-export function routes({ app, db, journal, quiz, chat, publish, model, fan, admin, tick }) {
+export function routes({
+  app,
+  db,
+  journal,
+  quiz,
+  chat,
+  publish,
+  model,
+  fan,
+  admin,
+  tick,
+  publishTiming,
+}) {
   function state() {
     const last = journal.latest()
     return {
@@ -20,7 +32,9 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     }
   }
   app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
-  app.get('/api/time', (_, res) => res.json({ serverTime: Date.now() }))
+  app.get('/api/time', (_, res) =>
+    res.json({ serverTime: Date.now(), lastPublish: publishTiming() }),
+  )
   app.get('/api/matches', (_, res) => res.json({ matches: [state()] }))
   const prefix = '/api/matches/:id'
   app.param('id', (req, res, next, id) => {

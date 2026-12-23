@@ -46,8 +46,8 @@ export async function createApp(env = {}, auto = true) {
     notify: push(app, db, env),
     ...auth(app, users),
   }
-  const { tick, recap } = engine(context)
-  routes({ ...context, tick })
+  const { tick, recap, publishTiming } = engine(context)
+  routes({ ...context, tick, publishTiming })
   app.use(express.static('dist'))
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }))
   app.use((err, req, res, next) => {

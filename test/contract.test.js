@@ -4,7 +4,7 @@ import { fixture } from './fixture.js'
 import { points } from '../shared/quiz.js'
 const path = 'matches/demo/'
 test('health, match listing and strict cursor semantics', async (t) => {
-  const { api } = await fixture(t)
+  const { api, tick } = await fixture(t)
   assert.deepEqual(await api('health'), { status: 'ok' })
   const match = (await api('matches')).matches[0]
   assert.equal(match.id, 'demo')
@@ -15,6 +15,12 @@ test('health, match listing and strict cursor semantics', async (t) => {
   )
   assert.equal((await api('matches/unknown/balls')).status, 404)
   assert.equal((await api(path + 'balls?since=-1')).status, 400)
+  assert.equal((await api('time')).lastPublish, null)
+  const next = tick(true)
+  const clock = await api('time')
+  assert.equal(clock.lastPublish.seq, next.seq)
+  assert.ok(clock.lastPublish.elapsedMs >= 0)
+  assert.ok(clock.serverTime >= next.timestamp + clock.lastPublish.elapsedMs)
 })
 test('exactly one entry survives concurrent requests and is scored once', async (t) => {
   const { api, user, tick } = await fixture(t)

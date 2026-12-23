@@ -60,6 +60,7 @@ export function hub(server, journal) {
     for (const ws of wss.clients) if (!ws.replaying && ws.seq < head) drain(ws)
   }, 500)
   function send(event) {
+    if (!wss.clients.size) return
     const data = JSON.stringify(event)
     let small
     for (const ws of wss.clients) {

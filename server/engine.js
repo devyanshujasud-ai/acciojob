@@ -14,9 +14,11 @@ export function engine({ db, journal, quiz, publish, model, notify }) {
     if (ball.inningsEnd) recap(ball).catch(() => console.warn('Recap unavailable'))
     if (!model.enabled) return
     const text = await commentary(model, ball)
+    if (text === ball.commentary) return
     journal.annotate(ball.seq, text)
     publish({ type: 'commentary', seq: ball.seq, text })
   }
+  let lastPublish = null
   function tick(force = false) {
     const ball = db.atomic(() => {
       const prev = journal.latest()
@@ -29,9 +31,10 @@ export function engine({ db, journal, quiz, publish, model, notify }) {
     })
     if (!ball) return
     publish(ball)
+    lastPublish = { seq: ball.seq, elapsedMs: Date.now() - ball.timestamp }
     if (ball.overEnd || ball.inningsEnd) publish({ type: 'leaderboard', leaderboard: quiz.board() })
     after(ball).catch(() => console.warn('Delivery enrichment unavailable'))
     return ball
   }
-  return { tick, recap }
+  return { tick, recap, publishTiming: () => lastPublish }
 }

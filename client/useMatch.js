@@ -182,7 +182,7 @@ export function useMatch(lite = false) {
   }, [retry, lite])
   useEffect(() => {
     if (data) store('score', { ...data, chat: [], leaderboard: [] })
-  }, [data])
+  }, [data?.balls, data?.summaries, data?.match])
   return {
     data,
     status,
