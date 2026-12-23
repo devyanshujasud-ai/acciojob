@@ -1,18 +1,39 @@
 import { useState, useEffect } from 'react'
 import { request, load, store, matchPath } from './api.js'
+import { decode } from '../shared/codec.js'
 
-export function useMatch() {
+export function useMatch(lite = false) {
   const [data, setData] = useState(() => load('score'))
   const [status, setStatus] = useState('Connecting')
   const [retry, setRetry] = useState(0)
   const [missed, setMissed] = useState([])
+  const [recovery, setRecovery] = useState(null)
   useEffect(() => {
     let stopped = false,
       ws,
       timer,
       delay = 500,
       cursor = 0,
-      reconnecting = false
+      reconnecting = false,
+      since = 0,
+      replay = []
+    const snapshot = async () => {
+      const fresh = await request(matchPath + (lite ? '?lite=1' : ''))
+      if (lite) fresh.balls = fresh.balls.map(decode)
+      return fresh
+    }
+    function record(previous, events, total = events.length) {
+      if (!events.length) return
+      const last = events.at(-1).seq
+      setRecovery({
+        since: previous,
+        first: last - total + 1,
+        last,
+        count: total,
+        gaps: Math.max(0, last - previous - total),
+      })
+      setMissed(events)
+    }
     function schedule() {
       if (stopped) return
       setStatus(navigator.onLine ? 'Reconnecting' : 'Offline')
@@ -22,6 +43,7 @@ export function useMatch() {
     }
     function accept(event) {
       if (event.type === 'caughtUp') {
+        if (reconnecting) record(since, replay, event.seq - since)
         reconnecting = false
         setStatus('Live')
       }
@@ -32,7 +54,10 @@ export function useMatch() {
           return
         }
         cursor = event.seq
-        if (reconnecting) setMissed((old) => [...old.slice(-249), event])
+        if (reconnecting) {
+          replay.push(event)
+          if (replay.length > 250) replay.shift()
+        }
         setData((d) =>
           d.balls.at(-1).cycle !== event.cycle
             ? {
@@ -71,13 +96,19 @@ export function useMatch() {
     }
     function connect() {
       if (stopped) return
+      since = cursor
+      replay = []
       ws = new WebSocket(
         (location.protocol === 'https:' ? 'wss://' : 'ws://') +
           location.host +
           '/ws?matchId=demo&markReplay=1&since=' +
-          cursor,
+          cursor +
+          (lite ? '&lite=1' : ''),
       )
-      ws.onmessage = (e) => accept(JSON.parse(e.data))
+      ws.onmessage = (e) => {
+        const event = JSON.parse(e.data)
+        accept(event.type === 'ball' && event.body ? decode(event) : event)
+      }
       ws.onclose = () => {
         reconnecting = true
         schedule()
@@ -88,7 +119,7 @@ export function useMatch() {
         if (reconnecting) {
           const current = ws
           try {
-            const fresh = await request(matchPath)
+            const fresh = await snapshot()
             if (stopped || current !== ws || current.readyState !== 1) return
             if (fresh.match.seq < cursor) {
               setRetry((n) => n + 1)
@@ -108,10 +139,14 @@ export function useMatch() {
     }
     async function start() {
       try {
-        const fresh = await request(matchPath)
+        const fresh = await snapshot()
         if (stopped) return
         const prev = load('score')?.balls.at(-1)?.seq
-        if (prev && prev < fresh.match.seq) setMissed(fresh.balls.filter((b) => b.seq > prev))
+        if (prev && prev < fresh.match.seq)
+          record(
+            prev,
+            fresh.balls.filter((b) => b.seq > prev),
+          )
         setData(fresh)
         cursor = fresh.match.seq
         connect()
@@ -144,9 +179,19 @@ export function useMatch() {
       window.removeEventListener('online', resume)
       window.removeEventListener('offline', offline)
     }
-  }, [retry])
+  }, [retry, lite])
   useEffect(() => {
     if (data) store('score', { ...data, chat: [], leaderboard: [] })
   }, [data])
-  return { data, status, missed, clear: () => setMissed([]), retry: () => setRetry((n) => n + 1) }
+  return {
+    data,
+    status,
+    missed,
+    recovery,
+    clear: () => {
+      setMissed([])
+      setRecovery(null)
+    },
+    retry: () => setRetry((n) => n + 1),
+  }
 }

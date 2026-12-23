@@ -4,7 +4,7 @@ self.addEventListener('install', (e) =>
   e.waitUntil(
     caches
       .open(version)
-      .then((cache) => cache.addAll(files))
+      .then((cache) => cache.addAll(files.filter((f) => f !== '/stadium.webp')))
       .then(() => self.skipWaiting()),
   ),
 )
@@ -29,7 +29,15 @@ self.addEventListener('fetch', (e) => {
     caches
       .open(version)
       .then((cache) => cache.match(url.pathname))
-      .then((hit) => hit || fetch(e.request)),
+      .then(async (hit) => {
+        if (hit) return hit
+        const response = await fetch(e.request)
+        if (response.ok && url.pathname === '/stadium.webp') {
+          const cache = await caches.open(version)
+          await cache.put(url.pathname, response.clone())
+        }
+        return response
+      }),
   )
 })
 self.addEventListener('push', (e) => {

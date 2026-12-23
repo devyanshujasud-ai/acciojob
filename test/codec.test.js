@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { decode, encode } from '../server/codec.js'
+import { decode, encode } from '../shared/codec.js'
 import { deliver } from '../server/delivery.js'
 import { opening } from '../server/simulator.js'
 import { line } from '../shared/commentary.js'

@@ -1,5 +1,5 @@
 import { opening } from './simulator.js'
-import { encode, decode } from './codec.js'
+import { encode, decode } from '../shared/codec.js'
 import { line } from '../shared/commentary.js'
 
 export function journal(db) {

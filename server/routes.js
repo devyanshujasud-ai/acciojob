@@ -1,4 +1,5 @@
 import { fixture } from '../shared/fixture.js'
+import { compact } from '../shared/codec.js'
 import { windowFor } from '../shared/quiz.js'
 import { explain } from './questions.js'
 import { clean, check, cursor, limit } from './validation.js'
@@ -26,11 +27,12 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     check(id === fixture.id, 404, 'Match not found.')
     next()
   })
-  app.get(prefix, (_, res) => {
+  app.get(prefix, (req, res) => {
     const match = state()
+    const current = journal.current(match.cycle)
     res.json({
       match,
-      balls: journal.current(match.cycle),
+      balls: req.query.lite === '1' ? current.map(compact) : current,
       summaries: [...journal.summaries(match.cycle - 1), ...journal.summaries(match.cycle)],
       leaderboard: quiz.board(),
       chat: chat.history(),

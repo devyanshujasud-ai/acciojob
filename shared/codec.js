@@ -1,6 +1,7 @@
 // Keep stable storage independent of the current team sheet. A version tag
 // allows readers to keep replaying snapshots produced by the original server.
-import { overs, rate } from '../shared/fixture.js'
+import { overs, rate } from './fixture.js'
+export const compact = (b) => ({ type: 'ball', seq: b.seq, cycle: b.cycle, body: encode(b) })
 export function encode(b) {
   return JSON.stringify([
     1,

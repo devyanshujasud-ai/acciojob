@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws'
 import { cursor } from './validation.js'
+import { compact } from '../shared/codec.js'
 export function hub(server, journal) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
   function drain(ws) {
@@ -8,7 +9,7 @@ export function hub(server, journal) {
     if (ws.bufferedAmount > 512 * 1024) return setTimeout(() => drain(ws), 30).unref()
     const rows = journal.page(ws.seq, 128)
     for (const row of rows) {
-      ws.send(JSON.stringify(row))
+      ws.send(JSON.stringify(ws.lite ? compact(row) : row))
       ws.seq = row.seq
     }
     if (rows.length === 128) return setImmediate(() => drain(ws))
@@ -19,18 +20,20 @@ export function hub(server, journal) {
     }
   }
   server.on('upgrade', (req, socket, head) => {
-    let since, markReplay
+    let since, markReplay, lite
     try {
       const url = new URL(req.url, 'http://localhost')
       if (url.pathname !== '/ws' || url.searchParams.get('matchId') !== 'demo') throw Error()
       since = cursor(url.searchParams.get('since') ?? '0')
       markReplay = url.searchParams.get('markReplay') === '1'
+      lite = url.searchParams.get('lite') === '1'
       if (since > journal.latest().seq) throw Error()
     } catch {
       return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
     }
     wss.handleUpgrade(req, socket, head, (ws) => {
       ws.seq = since
+      ws.lite = lite
       ws.markReplay = markReplay
       ws.alive = true
       ws.on('error', () => ws.terminate())
@@ -58,6 +61,7 @@ export function hub(server, journal) {
   }, 500)
   function send(event) {
     const data = JSON.stringify(event)
+    let small
     for (const ws of wss.clients) {
       if (ws.replaying || ws.readyState !== WebSocket.OPEN) continue
       if (ws.bufferedAmount > 1024 * 1024) {
@@ -72,7 +76,7 @@ export function hub(server, journal) {
         }
         ws.seq = event.seq
       }
-      ws.send(data)
+      ws.send(ws.lite && event.type === 'ball' ? (small ??= JSON.stringify(compact(event))) : data)
     }
   }
   return {
