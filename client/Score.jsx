@@ -46,7 +46,7 @@ export function Team({ id, score, active }) {
     </div>
   )
 }
-export function Score({ balls, status }) {
+export function Score({ balls, status, paused }) {
   const b = balls.at(-1)
   const over = balls.filter((v) => v.innings === b.innings && v.over === b.over)
   const pending = 6 - over.filter((x) => x.legal).length
@@ -114,20 +114,22 @@ export function Score({ balls, status }) {
               <Ball key={'e' + i} />
             ))}
           </div>
-          <a
-            className="jump"
-            href="#predict"
-            onClick={(e) => {
-              e.preventDefault()
-              document.getElementById('predict').scrollIntoView()
-              document
-                .querySelector('#predict .choices button:not(:disabled)')
-                ?.focus({ preventScroll: true })
-            }}
-          >
-            <Target />
-            Predict
-          </a>
+          {!paused && (
+            <a
+              className="jump"
+              href="#predict"
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById('predict').scrollIntoView()
+                document
+                  .querySelector('#predict .choices button:not(:disabled)')
+                  ?.focus({ preventScroll: true })
+              }}
+            >
+              <Target />
+              Predict
+            </a>
+          )}
         </div>
       </div>
     </section>

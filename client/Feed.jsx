@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Rewind } from 'lucide-react'
 import { stamp } from '../shared/stats.js'
-import { line } from '../shared/commentary.js'
+import { translated } from './Playback.jsx'
 import { Ball } from './Score.jsx'
 const filters = {
   'All balls': () => true,
   Boundaries: (b) => b.batRuns >= 4,
   Wickets: (b) => b.wicket,
 }
-export function Feed({ balls, catchUp, missed }) {
+export function Feed({ balls, catchUp, missed, hindi }) {
   const [filter, choose] = useState('All balls')
   const [count, more] = useState(12)
   const selected = balls.filter(filters[filter]).reverse()
@@ -29,10 +29,12 @@ export function Feed({ balls, catchUp, missed }) {
             </button>
           ))}
         </div>
-        <button className="link" onClick={catchUp}>
-          <Rewind />
-          Catch me up{missed > 0 ? ' (' + missed + ')' : ''}
-        </button>
+        {catchUp && (
+          <button className="link" onClick={catchUp}>
+            <Rewind />
+            Catch me up{missed > 0 ? ' (' + missed + ')' : ''}
+          </button>
+        )}
       </div>
       <div className="feed">
         {selected.slice(0, count).map((b) => (
@@ -48,7 +50,7 @@ export function Feed({ balls, catchUp, missed }) {
               <strong>
                 {b.bowler} to {b.batter}
               </strong>
-              <div>{line(b)}</div>
+              <div lang={hindi ? 'hi' : 'en'}>{translated(b, hindi)}</div>
             </div>
             <span className="running">
               {b.team} {b.score.runs}/{b.score.wickets}

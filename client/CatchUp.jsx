@@ -1,10 +1,11 @@
 import { Volume2, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Dialog } from './Account.jsx'
-import { line } from '../shared/commentary.js'
+import { translated } from './Playback.jsx'
 import { stamp, situation } from '../shared/stats.js'
 import { Ball } from './Score.jsx'
-export function CatchUp({ balls, missed, close }) {
+
+export function CatchUp({ balls, missed, close, hindi, recovery }) {
   const [slice] = useState(() => (missed.length ? missed : balls.slice(-18)))
   const [playing, set] = useState(false)
   const voice = window.speechSynthesis
@@ -13,7 +14,9 @@ export function CatchUp({ balls, missed, close }) {
   const moments = (big.length ? big : slice.slice(-3)).slice(-8)
   const runs = slice.reduce((n, b) => n + b.runs, 0)
   const wickets = slice.filter((b) => b.wicket).length
-  const title = runs + ' runs, ' + wickets + ' wicket' + (wickets === 1 ? '' : 's')
+  const title = hindi
+    ? runs + ' रन, ' + wickets + ' विकेट'
+    : runs + ' runs, ' + wickets + ' wicket' + (wickets === 1 ? '' : 's')
   function play() {
     if (playing) {
       voice.cancel()
@@ -21,8 +24,13 @@ export function CatchUp({ balls, missed, close }) {
       return
     }
     const speech = new SpeechSynthesisUtterance(
-      [title, ...moments.map(line), situation(slice.at(-1))].join('. '),
+      [
+        title,
+        ...moments.map((b) => translated(b, hindi)),
+        hindi ? '' : situation(slice.at(-1)),
+      ].join('. '),
     )
+    speech.lang = hindi ? 'hi-IN' : 'en-IN'
     speech.onend = speech.onerror = () => set(false)
     set(true)
     voice.speak(speech)
@@ -32,25 +40,39 @@ export function CatchUp({ balls, missed, close }) {
       <p className="sub">
         {missed.length ? 'While you were away' : 'Recent play'} · {slice.length} deliveries
       </p>
-      <h2>{title}</h2>
+      {recovery && (
+        <details className="formula">
+          <summary>Replay details</summary>
+          <p>
+            Last seen #{recovery.since} · Received #{recovery.first} to #{recovery.last}
+          </p>
+          <p>
+            {recovery.count} recovered · {recovery.gaps} missing
+            {recovery.count > slice.length ? ' · Showing the latest ' + slice.length : ''}
+          </p>
+        </details>
+      )}
+      <h2 lang={hindi ? 'hi' : 'en'}>{title}</h2>
       {moments.map((b) => (
         <div className="moment" key={b.seq}>
           <small>
             {b.team} {stamp(b)}
           </small>
           <Ball b={b} />
-          {line(b)}
+          <span lang={hindi ? 'hi' : 'en'}>{translated(b, hindi)}</span>
         </div>
       ))}
       {voice && (
         <button className="cta" onClick={play}>
           {playing ? (
             <>
-              <Square /> Stop audio
+              <Square />
+              Stop audio
             </>
           ) : (
             <>
-              <Volume2 /> Listen to recap
+              <Volume2 />
+              Listen to recap
             </>
           )}
         </button>
