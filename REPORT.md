@@ -1,76 +1,80 @@
 # Krikbuzz Live · Round 2 project report
 
-**Review date — 23 December 2026, IST**
+**23 December 2026 · [Open live match](https://krikbuzz-live-production-d91621db.up.railway.app/) · [Repository](https://github.com/devyanshujasud-ai/acciojob) · [Verified application revision](https://github.com/devyanshujasud-ai/acciojob/commit/88ffeedc8db27fcfa1d628a6d4cc2073f8930ca3)**
 
-**Repository — [devyanshujasud-ai/acciojob](https://github.com/devyanshujasud-ai/acciojob)**
-
-**Status — Built and tested locally. Public hosting and final submission are pending.**
+The public application is running with persistent storage and a local language model. Two independent checks of this release delivered all 200 live updates within a one-second bound per check. The biggest remaining risk is keeping the service available through 31 January. The application has not been submitted.
 
 ![Krikbuzz Live desktop view](docs/desktop.png)
 
+## Review the product in two minutes
+
+1. Open the [live match](https://krikbuzz-live-production-d91621db.up.railway.app/) as a guest. Check that the ball chips change, rewind an over, step through deliveries, then return to live play.
+2. In **Ask the match**, ask who leads the scoring. Tap **Show the balls**. The calculation stays frozen at its recorded sequence as the match advances. Try asking about tomorrow’s weather.
+3. In **Preferences**, switch commentary to Hindi, enable spoken highlights or try low data mode. Briefly go offline, return, then open **Catch me up → Replay details**.
+4. Open **Scorecard** to search players and **Insights** for over breakdowns and innings recaps. Sign up with a unique test email to use chat and the free points quiz. [Login and local admin instructions](README.md#test-logins) are in the README.
+
 ## Evaluation checklist
 
-The weights below come from the supplied brief. They are not awarded scores.
+Weights are from the supplied brief. Only the organisers can award scores.
 
 | Area | Weight | Implementation and evidence |
 | --- | ---: | --- |
-| M1 · Auth and roles | 10 | Salted scrypt hashes, expiring bearer sessions, server roles and admin-only simulation. Tests cover duplicate signup, role injection, fan rejection, login and logout. |
-| M2 · Feed and model | 12 | Per-delivery persistence, ordered replay, legal overs, extras, wickets, strike rotation, targets and run rates. Restart test preserves account, chat, picks and cursor. |
-| M3 · Realtime | 20 | The demo loops roughly every 2.5 seconds per ball. Each socket replays in order before live delivery. Both local 50-client runs passed. The public one-second target is unverified. |
-| M4 · Predictions | 15 | Server-authoritative next-over window. A unique database key and shared transaction enforce one entry. Tests race submissions, reject late entries and verify 10/3/0 scoring. Leaderboard updates are pushed. |
-| M5 · Fan chat | 10 | Live persisted chat, rolling five messages per ten seconds, local and model moderation, 422 for abuse and 429 for excess. Filters have limits. |
-| M6 · AI | 18 | Live commentary selection runs after persistence and publication. Question answering selects verified statistics or declines. Llama 3 exercised locally. A hosted provider still needs configuration. |
-| M7 · Engineering and UX | 15 | Automated HTTP, WebSocket and browser tests, mobile layout, keyboard navigation, focus indicators, labels, loading, empty and error states. Manual screen-reader review is still advisable. |
+| M1 · Auth and roles | 10 | Salted scrypt hashes, expiring bearer sessions and admin-only simulation. Tests cover login, logout, duplicate signup, attempted role assignment and fan rejection. Public signup creates fans only. |
+| M2 · Feed and data | 12 | A permanent demo loops through simulated T20s. Increasing sequence numbers, legal-ball overs, extras, wickets, free hits and run rates are stored in SQLite. Account, chat, picks and cursor survive restart tests. |
+| M3 · Realtime | 20 | The server commits each delivery, replays strictly later sequences and switches each socket to live delivery. The final two public checks passed. Timing remains network-dependent. |
+| M4 · Predictions | 15 | The server locks a next-over pick at the first delivery, including an extra. A transaction and unique key prevent double entries. Tests cover concurrency, late requests and 10/3/0 points. Live standings update after settlement. |
+| M5 · Fan chat | 10 | Stored messages, WebSocket updates, a rolling five-message limit per ten seconds, local rules and model moderation. Tests check HTTP 422 for abuse and 429 for excess. The small model can misclassify messages. |
+| M6 · AI | 18 | The score is published before model work. A valid local commentary line ships immediately. The model selects verified wording, answers and recaps. Unknown questions receive a refusal. Delivery evidence shows how the answer was calculated. |
+| M7 · UX and engineering | 15 | Tests, documentation, responsive views at 320, 390, 820 and 1440 pixels, loading and error states, labels, keyboard controls and focus management. Manual screen-reader verification remains. |
 
-## Optional features and bonus work
+## Extra features
 
-| Feature | Evidence and remaining checks |
+The brief allows up to 30 bonus points. Availability and actual scoring depend on the review.
+
+| Feature | Evidence and limits |
 | --- | --- |
-| G1 · Redis | [GitHub Actions run](https://github.com/devyanshujasud-ai/acciojob/actions/runs/51141175971) passed with a Redis service and two app instances sharing a database. The Docker Compose topology itself has not been run here. |
-| G2 · Innings recap | Three highlights chosen from computed facts. Insights retains the previous match recap. The local model returned a valid three-item selection. |
-| Offline PWA | Chrome reloaded the cached app offline, displayed the scorecard and reconnected. |
-| Wicket notifications | Opt-in Web Push, stored signing identity and unsubscribe flow. API validation tested. Actual device notification delivery has not been verified. |
-| Voice Ask | Speech recognition and typed input, plus optional speech synthesis for recaps. Live microphone and speaker behaviour require device checks. |
-| International app research | [Research notes](docs/AI-AND-RESEARCH.md) cover Australian and English references. Extra features include missed-play audio, boundary and wicket filters, selectable over charts, player search and partnership tracking. |
+| G1 · Two instances | [GitHub Actions](https://github.com/devyanshujasud-ai/acciojob/actions/runs/51267260807) exercised two Node instances sharing SQLite with Redis pub/sub. The hosted demo runs one instance. Docker Compose itself has not been exercised here. |
+| G2 · Innings recap | The public API returned both prior innings with three highlights each and model attribution. |
+| Offline PWA | A fresh phone-sized Chrome context loaded the public app, went offline, reopened the saved scorecard and reconnected. |
+| Wicket notifications | Opt-in Web Push with stored VAPID identity. Replay requests a renewable mute per tab. Tests cover subscription validation, expiry, multiple tabs and browser controls. Real push delivery remains unverified. |
+| Voice Ask and playback | Browser recognition, typed fallback, spoken recaps and optional English or Hindi live audio. Simulated recognition and playback tests passed. Real microphone and speaker behaviour varies by device. |
+| Extra interaction design | Rewind, a recovery count, answer evidence, an offline glossary, low data mode, over charts, commentary filters, player search and partnership tracking. [Research notes](docs/AI-AND-RESEARCH.md) describe product references from Australia and England. |
 
-The brief lists up to 30 bonus points. Public operation is still required for live bonus evaluation.
-
-## Test evidence
+## Measurements
 
 | Check | Observed result |
 | --- | --- |
-| Server suite | 16 local passes and one Redis test reserved for a configured Redis service. CI runs the extra test. |
-| Accelerated fan-out | 50 sockets × 10 deliveries. All 500 received in sequence. One measured run had p95 of 8 ms and a maximum of 12 ms. |
-| Continuous simulation with local AI configured | 50 sockets × 4 deliveries. All 200 received, maximum 4 ms. Reconnect and HTTP history agreed. |
-| Browser | Six Chrome checks passed, covering signup, chat, a pick, Q&A, offline reload, and widths of 320, 390, 820 and 1440 pixels. |
-| Real model | Local Llama 3 returned valid choices for a safe message, an insult, commentary, the top scorer and a three-highlight recap. |
-| Repository | GitHub confirmed the repository is public and was created on 22 December after the stated opening date. History was checked for common credential patterns. No positive matches were found. |
+| [CI on the deployed source](https://github.com/devyanshujasud-ai/acciojob/actions/runs/51267260807) | 24 server tests including Redis and 13 Chrome checks passed. The accelerated 50-socket test received all 500 events with a 3 ms maximum on the runner. |
+| Local checks | 23 server passes with Redis skipped locally. 13 Chrome passes. Accelerated fan-out delivered 500 events with p95 18 ms and maximum 21 ms. |
+| [GitHub runner to public app](https://github.com/devyanshujasud-ai/acciojob/actions/runs/51267658089) | 50 sockets × 4 common balls. All 200 arrived in order. p95 upper bound 512 ms, worst 526 ms. Joining took 728 ms. Ball intervals were 2,603, 2,503 and 2,504 ms. |
+| Developer computer to public app | All 200 updates arrived in order. p95 upper bound 339 ms, worst 564 ms. Joining took 1,756 ms. Ball intervals were 2,503, 2,503 and 2,502 ms. |
+| Reconnect | Both public runs replayed the next three expected sequences over WebSocket and HTTP. A separate Chrome check verified the cached scorecard and a return to Live. |
+| Storage | The codec test reduced the sample JSON bodies from 84,547 to 27,415 bytes, approximately 68% smaller. This excludes database indexes, transport framing and assets. Every decoded field matched. |
+| Hosted model | A fresh visitor got a model-selected top-scorer answer with supporting balls. The public endpoint also answered wickets remaining, explained that no chase target existed yet and refused a future result. |
+| Repository | Public, created on 22 December, with more than 60 implementation commits. A prior check for common credential patterns found no matches. Keep local environment files, models and database files private. |
 
-Measurements use one machine and the server's delivery timestamp. They exclude public internet latency. Reproduce using the [README commands](README.md#verification) and inspect the [latest automated runs](https://github.com/devyanshujasud-ai/acciojob/actions).
+**What the latency numbers mean.** The check waits for all subscribers to finish joining and replaying. It samples clock offset before and after and evaluates four subsequent common deliveries. An earlier release had a slow run from the developer computer with 70 of 200 upper bounds at or above one second, worst 3,591 ms. A [separate runner check](https://github.com/devyanshujasud-ai/acciojob/actions/runs/51266410090) on that version passed at 712 ms. The latest release avoids redundant frames and cache writes and reports server enqueue time. The improvement cannot be attributed to one change. Short tests do not guarantee future performance across networks.
 
-## Submission readiness
+## Still open before submission
 
-- [x] Public repository, over 60 new commits, environment template, setup and test account instructions.
-- [x] Architecture, exact contract reference, feature status, AI assistance log and mobile screenshot.
-- [ ] The starting commit is dated 22 December and the implementation commits are dated 23 December. Five distinct days of contributions have not elapsed. Keep future changes genuine.
-- [ ] Deploy on a persistent host, verify model connectivity, check a private browser window and rerun the public load test. Ensure continuous availability through January 31. Localhost is unsuitable as a submission URL.
-- [ ] Verify microphone input, notification delivery and screen-reader navigation on actual devices.
-- [ ] Review the programme's AI and authorship conditions. Significant AI assistance was used. Only make declarations that are true. No application was submitted.
+- **Hosting through 31 January.** [Railway trial terms](https://docs.railway.com/pricing/free-plan) say services stop after 30 days or credit exhaustion. Monitor credits and storage, arrange continued hosting before that point and recheck the public link. The [deployment guide](docs/DEPLOY.md) explains the manually pinned revision.
+- **Dates and genuine work.** The starting commit is dated 22 December and implementation commits are dated 23 December. The form asks about commits across five days. The current history spans two dates. Future work should reflect actual development dates.
+- **Submission cutoff.** The [official rules](https://acciojob.com/aiopen/rules) give 26 December at 11:59 PM IST. The [event page](https://acciojob.com/aiopen) and supplied form indicate 27 December. Plan around the earlier cutoff. The form says links lock after submission.
+- **Device verification.** Check actual push receipt, speech input and playback on the intended phone. Check keyboard and screen-reader navigation manually.
+- **Authorship and walkthrough.** AI assistance was substantial. Review the [usage log](docs/AI-AND-RESEARCH.md) and the code. Only make accurate declarations. The rules describe a single 15–20 minute AI walkthrough after submission.
 
-The supplied form lists **27 December at 11:59 PM IST** as the deadline and says links lock after submission.
+## Three-line description
 
-## Three-line project description
+Krikbuzz Live follows a simulated T20 with live scores, fan chat, over quizzes and bilingual catch-up.
 
-Krikbuzz Live follows a simulated T20 with instant scores, fan chat, over quizzes and a spoken catch-up.
+React, Node, SQLite and WebSockets provide ordered replay. A small language model selects verified commentary and answers with delivery evidence.
 
-React, Node, SQLite and WebSockets power ordered replay. A language model selects commentary and answers from verified match facts.
+Next steps are real-device accessibility checks, longer network tests and shared Postgres storage for multiple hosts.
 
-Next steps are public latency testing, device checks and moving the journal to Postgres for multi-host scaling.
+## Walkthrough questions
 
-## Walkthrough
+1. **How does a fan recover missed balls?** The client sends its last applied sequence. The server streams later committed rows in order before resuming live updates. A forward gap triggers recovery.
+2. **How do answers stay factual?** The server identifies a supported question and calculates one answer. The model can only choose wording tied to that answer. The interface freezes the relevant deliveries and formula.
+3. **What would fail first at 100,000 fans?** Socket queues, network egress and mass reconnects are likely pressure points. The next steps are multiple gateways, shared transactional storage, cached snapshots and a durable replay log. See [architecture and trade-offs](ARCHITECTURE.md).
 
-1. **Why are reconnects reliable?** Every ball is committed before broadcast. A fan supplies the last applied sequence, replays strictly later rows and rejoins the live stream. Sequence gaps trigger recovery.
-2. **How does AI stay factual?** The server computes the numbers. The model can select only one verified answer ID. Unknown questions receive a refusal, and model delays cannot delay a committed score.
-3. **What breaks at 100,000 fans?** Socket fan-out, egress and reconnect queues are the first concerns. Multiple gateways, cached snapshots, a durable replay log and shared transactional storage are the next steps. See [the design notes](ARCHITECTURE.md).
-
-[View the phone layout](docs/mobile.png) · [Deployment guide](docs/DEPLOY.md) · [API reference](docs/API.md)
+[Mobile screenshot](docs/mobile.png) · [API contract](docs/API.md) · [Verification commands](README.md#verification)
