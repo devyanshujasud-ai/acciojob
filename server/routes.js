@@ -1,6 +1,6 @@
 import { fixture } from '../shared/fixture.js'
 import { windowFor } from '../shared/quiz.js'
-import { answer } from './questions.js'
+import { explain } from './questions.js'
 import { clean, check, cursor, limit } from './validation.js'
 export function routes({ app, db, journal, quiz, chat, publish, model, fan, admin, tick }) {
   function state() {
@@ -84,7 +84,7 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     askLimit(req.ip)
     const question = clean(req.body?.question)
     const balls = journal.current()
-    res.json({ answer: await answer(model, balls, question), seq: balls.at(-1).seq })
+    res.json(await explain(model, balls, question))
   })
   app.post(prefix + '/simulate', fan, admin, (_, res) => res.json({ ball: tick(true) }))
 }
