@@ -2,6 +2,8 @@
 
 [![Verify match centre](https://github.com/devyanshujasud-ai/acciojob/actions/workflows/test.yml/badge.svg)](https://github.com/devyanshujasud-ai/acciojob/actions/workflows/test.yml)
 
+**[Open the live match](https://krikbuzz-live-production-d91621db.up.railway.app/)** · [Service health](https://krikbuzz-live-production-d91621db.up.railway.app/api/health) · [50-client public checks](https://github.com/devyanshujasud-ai/acciojob/actions/workflows/live.yml)
+
 Follow a simulated India–Australia T20 at Wankhede Stadium. Every delivery updates the score, commentary and batting figures. Rejoin after going offline and listen to a catch-up, explore an over or ask a question about recorded play.
 
 ![Desktop match centre](docs/desktop.png)
@@ -31,6 +33,18 @@ Open [localhost:3000](http://127.0.0.1:3000). The command builds once and starts
 
 A clean checkout starts in deterministic stats mode. To use the tested local setup, start Ollama with `llama3:latest` available, copy [.env.example](.env.example) to `.env` and restart. On PowerShell use `Copy-Item .env.example .env` on a new checkout. Run `node scripts/check-model.js` to exercise all four AI operations. Cloud configuration is documented in [deployment](docs/DEPLOY.md). Never commit the populated environment file.
 
+### Reproduce the hosted CPU model
+
+Run the following from the repository root, then set `GGUF_PATH=data/smollm.gguf` in `.env` and restart. This overrides Ollama. The optional worker needs a supported prebuilt native runtime. The model download is about 105 MB.
+
+```sh
+npm ci --prefix inference --ignore-scripts
+node scripts/fetch-model.js
+node inference/probe.js
+```
+
+The hosted profile runs SmolLM2 in a child process. It chooses among verified statements and flags chat alongside local rules. A cold or busy worker falls back to scorecard data. See the [model notes](docs/AI-AND-RESEARCH.md) for limits.
+
 ## Try the product
 
 1. Watch the live score and over chips. Filter commentary to wickets or boundaries, then open **Catch me up**.
@@ -38,6 +52,8 @@ A clean checkout starts in deterministic stats mode. To use the tested local set
 3. Choose **Ask the match** and ask “Who is the top scorer?” or “What’s the run rate?” Voice entry depends on browser availability.
 4. Sign up to join **Fan chat** and submit one free next-over pick. An exact pick earns 10 points, a neighbouring range earns 3, and the opposite range earns zero. Points have no monetary value.
 5. Use the bell for opt-in Web Push. After the initial online visit, try the scorecard offline. Service workers require localhost or HTTPS.
+6. Choose **Show the balls** under an answer. The calculation and supporting deliveries stay fixed while play moves on. Open **Cricket guide** for definitions.
+7. **Pause live** or **Rewind** to step through the current match without seeing newer scores. **Back to live** rejoins the latest play. Under **Preferences**, try Hindi commentary, spoken highlights or compact data mode.
 
 ## Verification
 
@@ -47,9 +63,10 @@ A clean checkout starts in deterministic stats mode. To use the tested local set
 | `npm run test:load` | 50 WebSockets and ten accelerated deliveries, no external service required |
 | `npm run build` then `npm run test:browser` | Installed Chrome, fan journey, offline refresh and four viewport widths |
 | `node scripts/live-check.js` | 50 clients against the local running match with ordered HTTP and WebSocket catch-up |
+| `node scripts/check-site.js https://YOUR-HOST` | Fresh Chrome context, live updates, replay, question evidence, offline scorecard and reconnect |
 | `docker compose up --build` | Two Node services on ports 3000 and 3001 with a shared Docker volume and Redis. Stop the standalone server first |
 
-The two-instance integration test runs when `TEST_REDIS_URL` is set. CI supplies Redis. For a different installed Chromium channel set `CHROME_CHANNEL`. The [evaluation report](REPORT.md) separates implemented features from pending public and device checks.
+The two-instance integration test runs when `TEST_REDIS_URL` is set. CI supplies Redis. For a different installed Chromium channel set `CHROME_CHANNEL`. The [evaluation report](REPORT.md) includes timing measurements and remaining device checks. To check a public deployment you control, pass its HTTPS origin to `node scripts/live-check.js`.
 
 ## Repository map
 
