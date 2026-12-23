@@ -2,6 +2,48 @@ import { useEffect, useState } from 'react'
 import { BellRing, BellOff } from 'lucide-react'
 import { request } from './api.js'
 import { Dialog } from './Account.jsx'
+export function useReplayMute(paused) {
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    setNotice('')
+    if (!paused || !navigator.serviceWorker || window.Notification?.permission !== 'granted') return
+    const session = crypto.randomUUID()
+    let closed = false,
+      subscription,
+      pending = Promise.resolve()
+    function update(mute) {
+      pending = pending
+        .then(async () => {
+          if (mute && closed) return
+          const { endpoint, keys } = subscription
+          await request('/api/push/quiet', { endpoint, auth: keys.auth, session, paused: mute })
+          if (!closed) setNotice('Wicket alerts paused on this device.')
+        })
+        .catch(() => {
+          if (!closed) setNotice('Could not pause wicket alerts. Notifications may still arrive.')
+        })
+    }
+    let timer
+    navigator.serviceWorker
+      .getRegistration()
+      .then((sw) => sw?.pushManager?.getSubscription())
+      .then((sub) => {
+        if (!sub || closed) return
+        subscription = sub.toJSON()
+        update(true)
+        timer = setInterval(() => update(true), 45000)
+      })
+      .catch(() => {
+        if (!closed) setNotice('Wicket alerts may still arrive.')
+      })
+    return () => {
+      closed = true
+      clearInterval(timer)
+      if (subscription) update(false)
+    }
+  }, [paused])
+  return notice
+}
 export function Alerts({ close }) {
   const [subscription, set] = useState(null)
   const [error, fail] = useState('')

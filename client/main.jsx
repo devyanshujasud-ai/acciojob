@@ -105,7 +105,12 @@ function App() {
             ))}
           </nav>
           <div className="actions">
-            <button className="icon" aria-label="Wicket alerts" onClick={() => open('alerts')}>
+            <button
+              className="icon"
+              aria-label="Wicket alerts"
+              disabled={!!session}
+              onClick={() => open('alerts')}
+            >
               <Bell />
             </button>
             <button className="signin" onClick={login}>
