@@ -1,7 +1,9 @@
 import { opening } from './simulator.js'
-const unpack = (row) => row && JSON.parse(row.body)
+import { encode, decode } from './codec.js'
+import { line } from '../shared/commentary.js'
+
 export function journal(db) {
-  const latest = () => unpack(db.one('SELECT body FROM balls ORDER BY seq DESC LIMIT 1'))
+  const latest = () => decode(db.one('SELECT seq,cycle,body FROM balls ORDER BY seq DESC LIMIT 1'))
   const insert = (ball) =>
     db.run(
       'INSERT INTO balls VALUES(?,?,?,?,?,?)',
@@ -10,18 +12,29 @@ export function journal(db) {
       ball.innings,
       ball.over,
       ball.runs,
-      JSON.stringify(ball),
+      encode(ball),
     )
   db.atomic(() => {
-    if (!latest()) opening().forEach(insert)
+    if (!latest()) for (const b of opening()) insert({ ...b, commentary: line(b) })
   })
   return {
     latest,
     insert,
     current: (cycle = latest().cycle) =>
-      db.all('SELECT body FROM balls WHERE cycle=? ORDER BY seq', cycle).map(unpack),
+      db.all('SELECT seq,cycle,body FROM balls WHERE cycle=? ORDER BY seq', cycle).map(decode),
+    page: (seq, limit, head = Number.MAX_SAFE_INTEGER) =>
+      db
+        .all(
+          'SELECT seq,cycle,body FROM balls WHERE seq>? AND seq<=? ORDER BY seq LIMIT ?',
+          seq,
+          head,
+          limit,
+        )
+        .map(decode),
     annotate(seq, commentary) {
-      db.run("UPDATE balls SET body=json_set(body,'$.commentary',?) WHERE seq=?", commentary, seq)
+      const ball = decode(db.one('SELECT seq,cycle,body FROM balls WHERE seq=?', seq))
+      if (ball && ball.commentary !== commentary)
+        db.run('UPDATE balls SET body=? WHERE seq=?', encode({ ...ball, commentary }), seq)
     },
     saveSummary(summary) {
       db.run(
@@ -32,6 +45,8 @@ export function journal(db) {
       )
     },
     summaries: (cycle) =>
-      db.all('SELECT body FROM summaries WHERE cycle=? ORDER BY innings', cycle).map(unpack),
+      db
+        .all('SELECT body FROM summaries WHERE cycle=? ORDER BY innings', cycle)
+        .map((row) => JSON.parse(row.body)),
   }
 }

@@ -1,16 +1,14 @@
 import { WebSocketServer, WebSocket } from 'ws'
 import { cursor } from './validation.js'
-export function hub(server, db, journal) {
+export function hub(server, journal) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
-  const page = (dbQuery) =>
-    db.all('SELECT seq,body FROM balls WHERE seq>? ORDER BY seq LIMIT 128', dbQuery)
   function drain(ws) {
     if (ws.readyState !== WebSocket.OPEN) return
     ws.replaying = true
     if (ws.bufferedAmount > 512 * 1024) return setTimeout(() => drain(ws), 30).unref()
-    const rows = page(ws.seq)
+    const rows = journal.page(ws.seq, 128)
     for (const row of rows) {
-      ws.send(row.body)
+      ws.send(JSON.stringify(row))
       ws.seq = row.seq
     }
     if (rows.length === 128) return setImmediate(() => drain(ws))

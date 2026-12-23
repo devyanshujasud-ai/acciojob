@@ -1,4 +1,4 @@
-// Use only against a deployment you control. Compare receipt times on the same clock.
+// Use only against a deployment you control. Bound clock offset on both sides of the test.
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import WebSocket from 'ws'
@@ -10,6 +10,20 @@ async function get(path) {
   return response.json()
 }
 assert.deepEqual(await get('/api/health'), { status: 'ok' })
+async function clockBounds() {
+  const samples = []
+  for (let i = 0; i < 5; i++) {
+    const sent = Date.now()
+    const { serverTime } = await get('/api/time')
+    const received = Date.now()
+    samples.push({ min: serverTime - received, max: serverTime - sent })
+  }
+  return {
+    min: Math.max(...samples.map((s) => s.min)),
+    max: Math.min(...samples.map((s) => s.max)),
+  }
+}
+const before = await clockBounds()
 const start = await get(path)
 const since = start.match.seq
 const endpoint = new URL('/ws?matchId=demo&since=' + since, base)
@@ -58,16 +72,28 @@ try {
     balls.slice(0, 3).map((b) => b.seq),
     [cursor + 1, cursor + 2, cursor + 3],
   )
+  const after = await clockBounds()
+  const lower = Math.max(before.min, after.min)
+  const upper = Math.min(before.max, after.max)
+  assert.ok(lower <= upper, 'Clock offset changed during measurement. Repeat with stable clocks.')
+  const maxMs = Math.max(...times) + upper
   console.log({
     clients: 50,
     events: times.length,
-    maxMs: Math.max(...times),
+    upperBoundMs: maxMs,
+    clockOffsetRangeMs: [lower, upper],
+    lastClientSpreadMs: Math.max(
+      ...Array.from({ length: 4 }, (_, i) => {
+        const arrivals = all.map((c) => c.received[boundary - since + i].time)
+        return Math.max(...arrivals) - Math.min(...arrivals)
+      }),
+    ),
     replay: 'ordered',
     ai: start.match.ai,
   })
   assert.ok(
-    Math.min(...times) >= 0 && Math.max(...times) < 1000,
-    'Check server and client clock sync and network latency',
+    Math.min(...times) + upper >= 0 && maxMs < 1000,
+    'Could not establish an upper bound under one second',
   )
 } finally {
   for (const socket of clients) socket.terminate()

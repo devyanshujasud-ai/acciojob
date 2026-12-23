@@ -31,7 +31,7 @@ export async function createApp(env = {}, auto = true) {
   app.use(express.json({ limit: '8kb' }))
   const users = await identity(db, { email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD })
   const journal = createJournal(db)
-  const sockets = hub(server, db, journal)
+  const sockets = hub(server, journal)
   const events = await bus(env.REDIS_URL, sockets.send)
   const model = createModel(env)
   const context = {
@@ -53,16 +53,14 @@ export async function createApp(env = {}, auto = true) {
     const status = err.status || 500
     if (res.headersSent) return next(err)
     if (status >= 500) console.error(err.code || err.name)
-    res
-      .status(status)
-      .json({
-        error:
-          status >= 500
-            ? 'Temporary server error.'
-            : err.type
-              ? 'Invalid request body.'
-              : err.message,
-      })
+    res.status(status).json({
+      error:
+        status >= 500
+          ? 'Temporary server error.'
+          : err.type
+            ? 'Invalid request body.'
+            : err.message,
+    })
   })
   const timer = auto && setInterval(() => tick(), 250)
   const summaries = journal.summaries(journal.latest().cycle)

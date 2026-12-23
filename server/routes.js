@@ -19,6 +19,7 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     }
   }
   app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
+  app.get('/api/time', (_, res) => res.json({ serverTime: Date.now() }))
   app.get('/api/matches', (_, res) => res.json({ matches: [state()] }))
   const prefix = '/api/matches/:id'
   app.param('id', (req, res, next, id) => {
@@ -42,13 +43,9 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
     res.type('json').write('{"balls":[')
     // Bound each read, honour socket backpressure, and keep a stable high-water mark.
     while (cursorSeq < head && !res.destroyed) {
-      const rows = db.all(
-        'SELECT seq,body FROM balls WHERE seq>? AND seq<=? ORDER BY seq LIMIT 256',
-        cursorSeq,
-        head,
-      )
+      const rows = journal.page(cursorSeq, 256, head)
       if (!rows.length) break
-      const chunk = (cursorSeq === since ? '' : ',') + rows.map((r) => r.body).join(',')
+      const chunk = (cursorSeq === since ? '' : ',') + rows.map((r) => JSON.stringify(r)).join(',')
       cursorSeq = rows.at(-1).seq
       if (!res.write(chunk))
         await new Promise((resolve) => {
