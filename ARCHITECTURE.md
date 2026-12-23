@@ -41,7 +41,8 @@ flowchart TB
 | predictions | Unique cycle + innings + overNo + user, bucket, total and nullable points |
 | chat | ID, user, text and server timestamp. Only recent messages are returned |
 | summaries | Cycle + innings and three grounded highlights |
-| subscriptions, vapid | Browser endpoints, public subscription keys and server signing identity. Treat the database as sensitive |
+| subscriptions, vapid | Browser endpoints, subscription secrets and server signing identity. Treat the database as sensitive |
+| push_pause | A short lease per endpoint and tab. Expired leases are ignored, and unsubscribing cascades to all leases |
 
 There is one match, so match identity is implicit in the tables. Multiple simultaneous fixtures would need a match ID on every scoped key and separate Redis channels.
 
@@ -51,9 +52,17 @@ Suppose the browser applied 405 and missed 406–410. It opens `/ws?matchId=demo
 
 The browser requests an optional `markReplay=1` marker to distinguish missed deliveries from live play. It rejects gaps, retries with capped backoff and refreshes chat, standings and recaps after reconnect. A full page visit starts with a current-cycle snapshot. The scorecard is cached separately from auth and chat. HTTP history takes a fixed upper sequence and streams pages of 256, respecting backpressure. Chat and commentary updates are best effort during replay and do not advance the ball cursor.
 
+**Catch-up and rewind serve different purposes.** The client counts deliveries during socket recovery, retaining the latest 250 for the recap. A full page reload has the current cycle only. Rewind takes a local position in that cycle without stopping the socket. At a cycle change the saved replay remains available until the viewer returns to live play. Live chat, picks and audio stay hidden during replay. Each subscribed replay tab requests a renewable 90-second notification mute. Alerts already in transit, a lost network or a suspended tab can still expose a wicket.
+
+**Storage and bandwidth.** The [codec](shared/codec.js) stores versioned, ordered fields, derives redundant flags and rate values, and can read original JSON rows. In low data mode the HTTP snapshot and live frames share this representation. Full JSON remains the default for API consumers. The app skips the stadium image in low data mode. Unchanged commentary no longer generates another database write and socket event.
+
+**Timing.** The local publisher measures elapsed time from creating a delivery through committing it and enqueueing its WebSocket messages. This excludes actual network delivery. The public load check samples server time before and after, intersects clock offset bounds, waits for replay acknowledgements and checks four subsequent common deliveries. Arrival measurements assume stable clocks. Reconnect order is checked separately with a known older cursor over both transports.
+
 ## How can the AI avoid inventing numbers?
 
-The database supplies every statistic. [stats.js](shared/stats.js) folds deliveries into per-batter, per-bowler and per-over records. [questions.js](server/questions.js) limits accepted questions, determines the innings and constructs answer candidates. The model can return an ID from a closed list. Mismatches and unsupported questions receive a refusal. Free-form model text never goes into the answer. Failure or overload switches to local rules. This trades broad conversational ability for verifiable answers. A narrow vocabulary can reject valid paraphrases.
+The database supplies every statistic. [stats.js](shared/stats.js) folds deliveries into per-batter, per-bowler and per-over records. [questions.js](server/questions.js) validates the question, selects the innings and computes a single fact. The model chooses a concise or time-qualified version of that fact. An unsupported query gets a refusal. A timeout or invalid choice yields the computed answer. The UI holds the calculation, the supporting rows and their cutoff sequence fixed as the match continues. A narrow vocabulary can reject valid paraphrases.
+
+With `GGUF_PATH`, a separate Node child process loads a CPU model. It handles one request at a time, prioritises moderation and caps the waiting queue at four. The default response deadline is 4.9 seconds. A timed-out job can continue occupying the worker even after the caller falls back. The main process sends the score first. A worker crash leaves the service in statistics mode until restart. Other profiles use Ollama, a compatible remote chat service or deterministic fallbacks.
 
 Chat checks the rate limit before inference and inside a transaction before storing. Local abuse checks run even without an LLM. Contextual abuse can still evade filtering, particularly when the model is down. Production would also need reporting and review tools.
 
