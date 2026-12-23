@@ -4,6 +4,7 @@ import { database } from './database.js'
 import { identity } from './identity.js'
 import { auth } from './auth.js'
 import { model as createModel } from './model.js'
+import { embedded } from './embedded.js'
 import { predictions } from './predictions.js'
 import { journal as createJournal } from './journal.js'
 import { chat as createChat } from './chat.js'
@@ -33,7 +34,7 @@ export async function createApp(env = {}, auto = true) {
   const journal = createJournal(db)
   const sockets = hub(server, journal)
   const events = await bus(env.REDIS_URL, sockets.send)
-  const model = createModel(env)
+  const model = env.GGUF_PATH ? embedded(env) : createModel(env)
   const context = {
     app,
     db,
@@ -65,13 +66,15 @@ export async function createApp(env = {}, auto = true) {
   const timer = auto && setInterval(() => tick(), 250)
   const summaries = journal.summaries(journal.latest().cycle)
   for (const b of journal.current())
-    if (b.inningsEnd && !summaries.some((s) => s.innings === b.innings)) await recap(b)
+    if (b.inningsEnd && !summaries.some((s) => s.innings === b.innings))
+      recap(b).catch(() => console.warn('Could not restore recap'))
   return {
     server,
     tick,
     journal,
     close: async () => {
       clearInterval(timer)
+      model.close?.()
       sockets.close()
       events.close()
       await new Promise((resolve) => server.close(resolve))

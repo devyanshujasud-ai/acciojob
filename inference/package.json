@@ -1,0 +1,7 @@
+{
+  "name":"krikbuzz-inference",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "dependencies":{"node-llama-cpp":"3.22.5"}
+}

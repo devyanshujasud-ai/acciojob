@@ -16,7 +16,7 @@ export function routes({ app, db, journal, quiz, chat, publish, model, fan, admi
       seq: last.seq,
       lastBall: last,
       nextOver: windowFor(last),
-      ai: model.enabled ? 'model configured' : 'stats',
+      ai: model.enabled ? model.kind || 'model configured' : 'stats',
     }
   }
   app.get('/api/health', (_, res) => res.json({ status: 'ok' }))

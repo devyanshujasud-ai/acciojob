@@ -182,19 +182,19 @@ export async function explain(model, balls, question) {
     return unknown
   const facts = records(selected)
   if (!facts[key]) return unknown
-  const candidates = Object.fromEntries(Object.entries(facts).map(([k, v]) => [k, v.answer]))
-  const id = await model.choose(
-    'Select the recorded cricket fact answering this question. Reject unsupported requests.',
-    question,
-    { ...candidates, unknown: 'Cannot answer' },
-  )
-  // A model disagreement cannot replace verified arithmetic.
   const { answer, formula, balls: rows } = facts[key]
   const end = selected.at(-1)
+  const detail = answer + ' Recorded after ' + end.score.overs + ' overs.'
+  const id = await model.choose(
+    'Choose the clearest response to this cricket question. Prefer a concise reply unless timing matters.',
+    question,
+    { [key]: answer, detail },
+  )
+  // Both wordings use the same evidence. Numbers never come from model text.
   return {
-    answer,
+    answer: id === 'detail' ? detail : answer,
     seq: last.seq,
-    source: id === key ? 'model' : 'stats',
+    source: id === key || id === 'detail' ? 'model' : 'stats',
     evidence: {
       team: end.team,
       cycle: end.cycle,

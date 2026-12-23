@@ -140,7 +140,7 @@ export function Ask({ ai, cycle }) {
         {result?.evidence && (
           <div className="row">
             <small>
-              {result.source === 'model' ? 'AI checked' : 'Calculated'} · #{result.seq}
+              {result.source === 'model' ? 'AI-assisted' : 'Calculated'} · #{result.seq}
             </small>
             <button className="link" onClick={() => open(true)}>
               <ListChecks />
