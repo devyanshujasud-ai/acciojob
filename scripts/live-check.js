@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import WebSocket from 'ws'
 const base = new URL(process.argv[2] || 'http://127.0.0.1:3000')
 const path = '/api/matches/demo'
+const publishing = new Map()
 async function get(path) {
   const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(10000) })
   assert.ok(response.ok)
@@ -14,8 +15,9 @@ async function clockBounds() {
   const samples = []
   for (let i = 0; i < 5; i++) {
     const sent = Date.now()
-    const { serverTime } = await get('/api/time')
+    const { serverTime, lastPublish } = await get('/api/time')
     const received = Date.now()
+    if (lastPublish) publishing.set(lastPublish.seq, lastPublish.elapsedMs)
     samples.push({ min: serverTime - received, max: serverTime - sent })
   }
   return {
@@ -94,6 +96,7 @@ try {
     clients: 50,
     joinMs,
     boundary,
+    sampledPublishMs: Object.fromEntries(publishing),
     intervalsMs: intervals.slice(1).map((t, i) => t - intervals[i]),
     events: times.length,
     p95UpperMs: times.toSorted((a, b) => a - b)[189] + upper,
