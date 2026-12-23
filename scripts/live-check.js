@@ -34,12 +34,17 @@ function listen(url) {
   const socket = new WebSocket(url)
   clients.push(socket)
   const received = []
+  let acknowledge
+  const ready = new Promise((resolve) => {
+    acknowledge = resolve
+  })
   socket.on('message', (data) => {
     const event = JSON.parse(data)
+    if (event.type === 'caughtUp') acknowledge(event.seq)
     if (event.type === 'ball')
       received.push({ seq: event.seq, time: Date.now(), sent: event.timestamp })
   })
-  return { socket, received }
+  return { socket, received, ready }
 }
 async function waitFor(all, n) {
   while (all.some((c) => c.received.length < n)) {
@@ -48,9 +53,15 @@ async function waitFor(all, n) {
   }
 }
 try {
+  const connectedAt = Date.now()
+  endpoint.searchParams.set('markReplay', '1')
   const all = Array.from({ length: 50 }, () => listen(endpoint))
   await Promise.all(all.map((c) => once(c.socket, 'open', { signal: timeout })))
-  const boundary = Math.max(since, ...all.map((c) => c.received.at(-1)?.seq || 0))
+  // Start at a confirmed server cursor after all 50 have acknowledged their historical replay.
+  await Promise.race([Promise.all(all.map((c) => c.ready)), once(timeout, 'abort')])
+  timeout.throwIfAborted()
+  const joinMs = Date.now() - connectedAt
+  const boundary = (await get('/api/matches')).matches[0].seq
   await waitFor(all, boundary - since + 4)
   const times = []
   for (const { received } of all) {
@@ -60,6 +71,7 @@ try {
   }
   const cursor = boundary + 1
   all[0].socket.close()
+  endpoint.searchParams.delete('markReplay')
   endpoint.searchParams.set('since', String(cursor))
   const back = listen(endpoint)
   await waitFor([back], 3)
@@ -77,9 +89,15 @@ try {
   const upper = Math.min(before.max, after.max)
   assert.ok(lower <= upper, 'Clock offset changed during measurement. Repeat with stable clocks.')
   const maxMs = Math.max(...times) + upper
+  const intervals = all[0].received.slice(boundary - since, boundary - since + 4).map((b) => b.sent)
   console.log({
     clients: 50,
+    joinMs,
+    boundary,
+    intervalsMs: intervals.slice(1).map((t, i) => t - intervals[i]),
     events: times.length,
+    p95UpperMs: times.toSorted((a, b) => a - b)[189] + upper,
+    overBudget: times.filter((t) => t + upper >= 1000).length,
     upperBoundMs: maxMs,
     clockOffsetRangeMs: [lower, upper],
     lastClientSpreadMs: Math.max(

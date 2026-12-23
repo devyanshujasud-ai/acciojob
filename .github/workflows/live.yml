@@ -1,0 +1,25 @@
+name: Check public match
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/live-check.js'
+      - '.github/workflows/live.yml'
+permissions:
+  contents: read
+concurrency: public-match-check
+jobs:
+  fanout:
+    if: github.repository == 'devyanshujasud-ai/acciojob'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Measure 50 connected clients and verify reconnect order
+        run: node scripts/live-check.js https://krikbuzz-live-production-d91621db.up.railway.app
