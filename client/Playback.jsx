@@ -9,6 +9,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import { Dialog } from './Account.jsx'
+import { useReplayMute } from './Alerts.jsx'
 import { line } from '../shared/commentary.js'
 import { stamp } from '../shared/stats.js'
 import { load, store } from './api.js'
@@ -38,7 +39,6 @@ export function usePreferences() {
     set(next)
     store('options', { ...next, audio: 'off' })
     document.documentElement.classList.toggle('lite', next.lite)
-    navigator.serviceWorker?.controller?.postMessage({ type: 'lite', enabled: next.lite })
   }
   useEffect(() => {
     document.documentElement.classList.toggle('lite', options.lite)
@@ -49,11 +49,13 @@ export function usePreferences() {
 export function Announce({ ball, options, status, paused }) {
   const prev = useRef(ball?.seq)
   useEffect(() => {
+    if (paused || options.audio === 'off') window.speechSynthesis?.cancel()
+  }, [paused, options.audio])
+  useEffect(() => {
     const voice = window.speechSynthesis
     const last = prev.current
     prev.current = ball?.seq
     if (!voice || !ball || paused || status !== 'Live' || options.audio === 'off') {
-      if (paused || options.audio === 'off') voice?.cancel()
       return
     }
     if (
@@ -137,6 +139,7 @@ export function Preferences({ options, change, close }) {
 }
 
 export function Timeline({ balls, session, setSession, options, settings }) {
+  const mute = useReplayMute(Boolean(session))
   const position = session?.index ?? balls.length - 1
   const b = balls[position]
   function seek(i) {
@@ -202,6 +205,7 @@ export function Timeline({ balls, session, setSession, options, settings }) {
         </button>
       </div>
       <small>Live play continues. Chat, audio and newer scores stay hidden in replay.</small>
+      {mute && <small role="status">{mute}</small>}
     </section>
   )
 }

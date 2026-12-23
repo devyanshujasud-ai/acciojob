@@ -201,16 +201,20 @@ export async function explain(model, balls, question) {
       innings: end.innings,
       through: end.seq,
       formula,
-      deliveries: rows.map(({ seq, over, ball, label, batter, bowler, batRuns, runs }) => ({
-        seq,
-        over,
-        ball,
-        label,
-        batter,
-        bowler,
-        batRuns,
-        runs,
-      })),
+      deliveries: rows.map(
+        ({ seq, over, ball, label, batter, bowler, batRuns, runs, legal, wicket }) => ({
+          seq,
+          over,
+          ball,
+          label,
+          batter,
+          bowler,
+          batRuns,
+          runs,
+          legal,
+          wicket,
+        }),
+      ),
     },
   }
 }
