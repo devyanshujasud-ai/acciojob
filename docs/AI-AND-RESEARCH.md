@@ -10,6 +10,8 @@ This project adapts those needs to a simulated feed. **Catch me up** uses up to 
 
 On December 23, 2026, Codex interpreted the supplied brief, researched features, wrote the application, tests and documentation, generated the commit sequence, and ran automated checks. The stadium backdrop was generated with an image model and compressed to WebP. The brand mark is original SVG. Flags come from flag-icons. The interface uses Lucide, Inter and Barlow Condensed. The screenshots in this repository were captured from the running project with Playwright.
 
+On December 25, 2026, Codex revised the README, captured the replay and answer evidence screens from the seeded app, checked the public deployment in a fresh Chrome context and repeated the public 50-client test. The updated [report](../REPORT.md) records the results and limitations.
+
 This is a substantial AI-assisted implementation. A candidate should check the programme rules, disclose this assistance and independently review the code before making any authorship declaration.
 
 ## Runtime AI
